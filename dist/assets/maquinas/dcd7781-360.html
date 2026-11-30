@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parafusadeira DCD7781 em 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#233044;font:12px system-ui,sans-serif}main{display:flex;flex-direction:column;height:100vh;gap:6px}.stage{background:#27313b;position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;touch-action:pan-y;cursor:grab}.stage:active{cursor:grabbing}.stage canvas,.stage img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}.controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}button,label{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 7px;border:1px solid #aab0be;border-radius:7px;background:#fafafd;color:#243048;font:600 11px system-ui;cursor:pointer}input[type=color]{padding:0;width:20px;height:20px;border:0;background:transparent;cursor:pointer}[hidden]{display:none!important}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+</style><main><div class="stage" id="stage" aria-label="Parafusadeira em 3D. Arraste para girar."><img id="photo" src="dcd7781.jpg" alt="Parafusadeira DCD7781"></div><div class="controls"><button type="button" id="pause">Pausar giro</button><button type="button" id="switcher">Foto original</button><label>Cor <input type="color" id="color" aria-label="Cor do cenário" value="#27313b"></label><span class="sr" id="hint"></span></div></main><script src="three-r160.min.js"></script><script>
+const stage=document.getElementById('stage'),photo=document.getElementById('photo'),pause=document.getElementById('pause'),switcher=document.getElementById('switcher'),hint=document.getElementById('hint'),color=document.getElementById('color');
+const colorKey='gvg.maquinas.corCenario';
+try{const saved=localStorage.getItem(colorKey);if(/^#[0-9a-f]{6}$/i.test(saved))color.value=saved;}catch{}
+stage.style.backgroundColor=color.value;
+color.oninput=()=>{stage.style.backgroundColor=color.value;};
+color.onchange=()=>{try{localStorage.setItem(colorKey,color.value)}catch{}};
+try{
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true});stage.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,2));const scene=new THREE.Scene(),model=new THREE.Group();scene.add(model);const cam=new THREE.PerspectiveCamera(32,1,1,3000);cam.position.set(-38,42,620);cam.lookAt(0,0,0);
+const tex=new THREE.TextureLoader().load(photo.src);tex.colorSpace=THREE.SRGBColorSpace;
+const front=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});const metal=new THREE.MeshStandardMaterial({color:0x35393d,roughness:.38,metalness:.6,side:THREE.DoubleSide});
+const ambient=new THREE.HemisphereLight(0xffffff,0x616775,2);scene.add(ambient);const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(-200,300,350);scene.add(light);
+function shell(rows,alongX,square){
+ const pos=[],uv=[],idx=[],n=64;for(let j=0;j<rows.length;j++){let [axis,lo,hi,depth]=rows[j];for(let k=0;k<=n;k++){let t=2*Math.PI*k/n,co=Math.cos(t),si=Math.sin(t),curve=v=>Math.sign(v)*Math.pow(Math.abs(v),square?.45:1);let side=(lo+hi)/2+(hi-lo)/2*curve(co);let x=alongX?axis:side,y=alongX?side:axis,z=depth*curve(si);pos.push(x-157,160-y,z);uv.push(x/320,1-y/320);if(j&&k){let a=j*(n+1)+k;idx.push(a-n-2,a-1,a,a-n-2,a,a-n-1)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();model.add(new THREE.Mesh(g,front))}
+shell([[31,73,76,1],[39,68,81,5],[48,56,92,13],[55,49,98,20],[64,45,101,23],[108,37,105,28],[118,32,112,32],[156,30,113,33],[171,23,114,36],[183,19,113,37],[204,22,113,38],[229,19,114,38],[250,18,110,36],[265,23,107,33],[276,36,96,28],[281,49,83,19],[282,62,69,3]],true,false);
+shell([[103,138,242,25],[113,139,239,25],[123,143,232,24],[139,142,227,21],[149,148,229,21],[156,168,229,20],[176,178,226,20],[193,175,225,20],[208,170,229,22],[218,145,236,27],[226,125,240,32]],false,true);
+shell([[215,148,227,22],[219,123,238,30],[227,115,242,34],[242,108,246,36],[249,108,247,37],[257,104,250,38],[268,103,252,39],[285,104,250,38],[296,112,242,35],[301,123,222,27],[302,162,173,3]],false,true);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(85,96,1,72),metal);disc.scale.z=.53;disc.position.y=-146;scene.add(disc);
+let angle=.12,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,original=false,drag=null,last=0;
+function layout(){r.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.position.z=Math.max(620,560/cam.aspect);cam.updateProjectionMatrix()}new ResizeObserver(layout).observe(stage);layout();
+function sync(){photo.hidden=!original;r.domElement.hidden=original;pause.hidden=original;pause.textContent=running?'Pausar giro':'Continuar giro';switcher.textContent=original?'Ver em 3D':'Foto original';hint.textContent=original?'Foto do cadastro':'Arraste para girar'}pause.onclick=()=>{running=!running;sync()};switcher.onclick=()=>{original=!original;sync()};stage.onpointerdown=e=>{if(original)return;drag=e.clientX;stage.setPointerCapture(e.pointerId)};stage.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.013;drag=e.clientX}};stage.onpointerup=stage.onpointercancel=()=>drag=null;
+function tick(ms){if(running&&!original&&drag===null)angle+=Math.min(ms-last,80)*.00064;last=ms;model.rotation.y=angle;if(!original)r.render(scene,cam);requestAnimationFrame(tick)}sync();requestAnimationFrame(tick)
+}catch(e){pause.hidden=switcher.hidden=true;hint.textContent='Foto original · visualização 3D requer WebGL.'}
+</script></html>

@@ -1467,7 +1467,15 @@ body[data-machine-mode="night"][data-machine-theme="violet"] .machines-appearanc
   document.addEventListener('click', bloqueia, true);
   document.addEventListener('keydown', bloqueia, true);
 })();
-</script><script src="./shared-profile.js"></script></head>
+</script><script src="./shared-profile.js"></script><style>
+.drill-summary{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:18px}
+.drill-summary .detail-section{margin-top:0}
+.drill-summary .accessory-list{align-items:flex-start;flex-direction:column;overflow-wrap:anywhere}
+.drill-summary .accessory-chip{white-space:normal;max-width:100%}
+.drill-stage{width:100%;height:clamp(190px,31vh,250px);border:0}
+.drawer.drill-drawer{width:min(660px,calc(100% - 12px))}
+@media(max-width:520px){.drawer.drill-drawer{top:3vh;bottom:2vh;right:6px;border-radius:14px;overflow:hidden}.drill-summary{grid-template-columns:minmax(0,1fr);gap:10px}.drill-stage{height:clamp(165px,26vh,210px)}.drill-summary .accessory-list{flex-direction:row}}
+</style></head>
 <body>
   <div id="boot" class="boot-screen" role="status" aria-live="polite">
     <div class="boot-mark" aria-hidden="true">GVG</div>
@@ -3139,7 +3147,7 @@ function renderDetailDrawer() {
   const tab = state.detailTab || 'resumo';
   const admin = isAdmin();
   root.innerHTML = `<div class="drawer-backdrop" data-action="close-detail"></div>
-    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Ficha do equipamento">
+    <aside class="drawer ${supportsDrillView(eq) ? 'drill-drawer' : ''}" role="dialog" aria-modal="true" aria-label="Ficha do equipamento">
       <div class="drawer-head">
         <div class="drawer-head-top">
           <div style="min-width:0">
@@ -3154,11 +3162,25 @@ function renderDetailDrawer() {
     </aside>`;
 }
 
+function supportsDrillView(eq) {
+  return eq && String(eq.categoria).trim().toUpperCase() === 'PARAFUSADEIRA'
+    && [eq.codigoModelo, eq.modelo].some(value => String(value).trim().toUpperCase() === 'DCD7781');
+}
+
 function drawDetailBody(eq, d, tab, admin) {
   if (!eq) return '';
   const tabs = [
     ['resumo', 'Resumo'], ['historico', 'Histórico'], ['emprestimos', 'Empréstimos'], ['manutencoes', 'Manutenções'],
   ];
+  const drill = supportsDrillView(eq);
+  const parts = (eq.acessorios || []).flatMap(a => {
+    const codes = String(a.codigo || '').split('/').map(code => code.trim()).filter(Boolean);
+    if (drill && a.tipo === 'BATERIA' && codes.length > 1 && codes.length === Number(a.qtd)) {
+      return codes.map((codigo, i) => ({ ...a, codigo, qtd: 1, label: 'Bateria ' + (i + 1) }));
+    }
+    return [a];
+  });
+  const accessories = `<div class="detail-section"><h3>Acessórios cadastrados</h3><div class="accessory-list">${parts.length ? parts.map((a) => `<span class="accessory-chip">${icon(a.tipo === 'BATERIA' ? 'battery' : 'plug')} <b>${esc(a.label || (a.tipo === 'BATERIA' ? 'Bateria' : 'Carregador'))}</b> ${esc(a.codigo)} · ${fmtQty(a.qtd)}</span>`).join('') : '<span class="muted small">Nenhum acessório cadastrado.</span>'}</div></div>`;
   let body = '';
   if (tab === 'historico') {
     body = d.movimentacoes.length ? `<div class="timeline">${d.movimentacoes.map(timelineItem).join('')}</div>` : emptyState('history', 'Sem histórico', 'Nenhuma movimentação registrada para este equipamento.');
@@ -3169,8 +3191,10 @@ function drawDetailBody(eq, d, tab, admin) {
   } else {
     body = `
       ${eq.revisar ? `<div class="alert alert-warn mb-12">${icon('alert')}<div><strong>Revisar informação importada.</strong><br>${esc(eq.motivoRevisao || 'A origem tem dados ambíguos.')} ${admin ? `<button type="button" class="link-btn" data-action="review-equipment" data-id="${esc(eq.id)}">Marcar como revisado</button>` : ''}</div></div>` : ''}
+      ${drill ? `<div class="drill-summary"><iframe class="drill-stage" title="Visualização 3D da parafusadeira DCD7781" src="./assets/maquinas/dcd7781-360.html"></iframe>${accessories}</div>` : ''}
       <div class="detail-grid">
         <div class="detail-item"><dt>Categoria</dt><dd>${esc(eq.categoria)}</dd></div>
+        ${drill ? `<div class="detail-item"><dt>Descrição</dt><dd>${esc(eq.descricao || '—')}</dd></div>` : ''}
         <div class="detail-item"><dt>Obra / local</dt><dd>${esc(eq.obra || '—')}</dd></div>
         <div class="detail-item"><dt>Preço de compra</dt><dd>${eq.preco ? fmtMoney(eq.preco) : '—'}</dd></div>
         <div class="detail-item"><dt>Código do modelo</dt><dd>${esc(eq.codigoModelo || '—')}</dd></div>
@@ -3185,7 +3209,7 @@ function drawDetailBody(eq, d, tab, admin) {
         <div class="detail-item"><dt>Criado em</dt><dd>${esc(fmtDateTime(eq.criadoEm))}</dd></div>
         <div class="detail-item"><dt>Atualizado em</dt><dd>${esc(fmtDateTime(eq.atualizadoEm))}</dd></div>
       </div>
-      <div class="detail-section"><h3>Acessórios cadastrados</h3><div class="accessory-list">${eq.acessorios.length ? eq.acessorios.map((a) => `<span class="accessory-chip">${icon(a.tipo === 'BATERIA' ? 'battery' : 'plug')} <b>${esc(a.tipo === 'BATERIA' ? 'Bateria' : 'Carregador')}</b> ${esc(a.codigo)} · ${fmtQty(a.qtd)}</span>`).join('') : '<span class="muted small">Nenhum acessório cadastrado.</span>'}</div></div>
+      ${drill ? '' : accessories}
       ${eq.acessoriosPendentes.length ? `<div class="detail-section"><h3>Acessórios pendentes</h3><div class="accessory-list">${eq.acessoriosPendentes.map((a) => `<span class="accessory-chip pending">${icon(a.tipo === 'BATERIA' ? 'battery' : 'plug')} ${esc(a.tipo === 'BATERIA' ? 'Bateria' : 'Carregador')} ${esc(a.codigo)} · ${fmtQty(a.qtd)}</span>`).join('')}</div>${eq.pendencias.length ? `<div class="small muted mt-8">${eq.pendencias.map((p) => `${esc(p.colaborador)}: ${p.acessorios.map((a) => a.tipo === 'BATERIA' ? plural(a.qtd, 'bateria', 'baterias') : plural(a.qtd, 'carregador', 'carregadores')).join(', ')}`).join(' · ')}</div>` : ''}</div>` : ''}
       ${eq.observacoes ? `<div class="detail-section"><h3>Observações</h3><div class="detail-note">${esc(eq.observacoes)}</div></div>` : ''}
     `;
