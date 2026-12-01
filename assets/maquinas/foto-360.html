@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visualização 360° da ferramenta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#233044;font:12px system-ui,sans-serif}main{display:flex;flex-direction:column;height:100vh;gap:6px}.stage{background:#27313b;position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;touch-action:pan-y;cursor:grab}.stage:active{cursor:grabbing}.stage canvas,.stage img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}.controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}button,label{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 7px;border:1px solid #aab0be;border-radius:7px;background:#fafafd;color:#243048;font:600 11px system-ui;cursor:pointer}input[type=color]{padding:0;width:20px;height:20px;border:0;background:transparent;cursor:pointer}[hidden]{display:none!important}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#error{position:absolute;inset:0;display:grid;place-items:center;color:white;text-shadow:0 1px 3px black}.stage img{user-select:none}
+</style>
+<main>
+  <div class="stage" id="stage" aria-label="Foto da ferramenta. Arraste para girar.">
+    <img id="photo" alt="Foto da ferramenta" draggable="false" referrerpolicy="no-referrer">
+    <span id="error" role="status" hidden>Foto indisponível.</span>
+  </div>
+  <div class="controls">
+    <button type="button" id="pause">Pausar giro</button>
+    <button type="button" id="switcher">Foto original</button>
+    <label>Cor <input type="color" id="color" aria-label="Cor do cenário" value="#27313b"></label>
+  </div>
+</main>
+<script>
+const stage = document.getElementById('stage');
+const photo = document.getElementById('photo');
+const pause = document.getElementById('pause');
+const switcher = document.getElementById('switcher');
+const color = document.getElementById('color');
+const params = new URLSearchParams(location.search);
+const category = params.get('categoria');
+const colorKey = 'gvg.maquinas.corCenario';
+let angle = 0;
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let original = false;
+let drag = null;
+let frame = 0;
+let previousTime = 0;
+
+function paint() {
+  // Mostra a mesma face nos dois lados para preservar letras e marcas da foto.
+  const turn = (angle % 360 + 360) % 360;
+  const face = turn > 90 && turn < 270 ? turn - 180 : turn;
+  photo.style.transform = original ? 'none' : 'rotateY(' + face + 'deg)';
+}
+function animate(time) {
+  if (previousTime) angle += Math.min(time - previousTime, 80) * 0.027;
+  previousTime = time;
+  paint();
+  frame = requestAnimationFrame(animate);
+}
+function sync() {
+  cancelAnimationFrame(frame);
+  previousTime = 0;
+  pause.hidden = original;
+  pause.textContent = running ? 'Pausar giro' : 'Continuar giro';
+  switcher.textContent = original ? 'Ver giro 360°' : 'Foto original';
+  paint();
+  if (running && !original && !drag && !document.hidden && photo.naturalWidth) {
+    frame = requestAnimationFrame(animate);
+  }
+}
+pause.onclick = () => { running = !running; sync(); };
+switcher.onclick = () => { original = !original; sync(); };
+stage.onpointerdown = event => {
+  if (original || drag || !event.isPrimary) return;
+  drag = { id: event.pointerId, x: event.clientX };
+  stage.setPointerCapture(event.pointerId);
+  sync();
+};
+stage.onpointermove = event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  angle += (event.clientX - drag.x) * 0.8;
+  drag.x = event.clientX;
+  paint();
+};
+stage.onlostpointercapture = () => { drag = null; sync(); };
+document.addEventListener('visibilitychange', sync);
+try {
+  const saved = localStorage.getItem(colorKey);
+  if (/^#[0-9a-f]{6}$/i.test(saved)) color.value = saved;
+} catch {}
+stage.style.backgroundColor = color.value;
+color.oninput = () => { stage.style.backgroundColor = color.value; };
+color.onchange = () => { try { localStorage.setItem(colorKey, color.value); } catch {} };
+
+function unavailable() {
+  cancelAnimationFrame(frame);
+  photo.hidden = pause.disabled = switcher.disabled = true;
+  document.getElementById('error').hidden = false;
+}
+photo.onload = sync;
+photo.onerror = unavailable;
+photo.alt = category ? 'Foto da categoria ' + category : 'Parafusadeira DCD7781';
+const source = new URL(params.get('foto') || 'dcd7781.jpg', location.href);
+if (source.origin === location.origin || (source.origin === 'https://drive.google.com' && source.pathname === '/thumbnail')) {
+  photo.src = source.href;
+} else {
+  unavailable();
+}
+sync();
+</script>
+</html>

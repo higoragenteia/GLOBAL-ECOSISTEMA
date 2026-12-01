@@ -3178,7 +3178,9 @@ function drawDetailBody(eq, d, tab, admin) {
   ];
   const category = machinePhotoKey(eq.categoria, eq.nome);
   const photo = MACHINE_CATEGORY_PHOTOS[category];
-  const viewer = './assets/maquinas/dcd7781-360.html' + (supportsDrillView(eq) ? '' : '?' + new URLSearchParams({categoria: category, foto: photo ? new URL(photo, document.baseURI).href : ''}));
+  const viewer = supportsDrillView(eq)
+    ? './assets/maquinas/dcd7781-360.html'
+    : './assets/maquinas/foto-360.html?' + new URLSearchParams({categoria: category, foto: photo ? new URL(photo, document.baseURI).href : ''});
   const parts = (eq.acessorios || []).flatMap(a => {
     const codes = String(a.codigo || '').split('/').map(code => code.trim()).filter(Boolean);
     if (a.tipo === 'BATERIA' && codes.length > 1 && codes.length === Number(a.qtd)) {
