@@ -8,7 +8,7 @@
 #error{position:absolute;inset:0;display:grid;place-items:center;color:white;text-shadow:0 1px 3px black}.stage img{user-select:none}
 </style>
 <main>
-  <div class="stage" id="stage" aria-label="Foto da ferramenta. Arraste para girar.">
+  <div class="stage" id="stage" aria-label="Ferramenta em 3D. Arraste para girar.">
     <img id="photo" alt="Foto da ferramenta" draggable="false" referrerpolicy="no-referrer">
     <span id="error" role="status" hidden>Foto indisponível.</span>
   </div>
@@ -18,83 +18,93 @@
     <label>Cor <input type="color" id="color" aria-label="Cor do cenário" value="#27313b"></label>
   </div>
 </main>
+<script src="three-r160.min.js"></script>
+<script src="soprador-modelo.js"></script>
+<script src="ferramentas-modelos.js"></script>
 <script>
-const stage = document.getElementById('stage');
-const photo = document.getElementById('photo');
-const pause = document.getElementById('pause');
-const switcher = document.getElementById('switcher');
-const color = document.getElementById('color');
-const params = new URLSearchParams(location.search);
-const category = params.get('categoria');
-const colorKey = 'gvg.maquinas.corCenario';
-let angle = 0;
-let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let original = false;
-let drag = null;
-let frame = 0;
-let previousTime = 0;
-
-function paint() {
-  // Mostra a mesma face nos dois lados para preservar letras e marcas da foto.
-  const turn = (angle % 360 + 360) % 360;
-  const face = turn > 90 && turn < 270 ? turn - 180 : turn;
-  photo.style.transform = original ? 'none' : 'rotateY(' + face + 'deg)';
-}
-function animate(time) {
-  if (previousTime) angle += Math.min(time - previousTime, 80) * 0.027;
-  previousTime = time;
-  paint();
-  frame = requestAnimationFrame(animate);
-}
-function sync() {
-  cancelAnimationFrame(frame);
-  previousTime = 0;
-  pause.hidden = original;
-  pause.textContent = running ? 'Pausar giro' : 'Continuar giro';
-  switcher.textContent = original ? 'Ver giro 360°' : 'Foto original';
-  paint();
-  if (running && !original && !drag && !document.hidden && photo.naturalWidth) {
-    frame = requestAnimationFrame(animate);
-  }
-}
-pause.onclick = () => { running = !running; sync(); };
-switcher.onclick = () => { original = !original; sync(); };
-stage.onpointerdown = event => {
-  if (original || drag || !event.isPrimary) return;
-  drag = { id: event.pointerId, x: event.clientX };
-  stage.setPointerCapture(event.pointerId);
-  sync();
+const stage=document.getElementById('stage'),photo=document.getElementById('photo');
+const pause=document.getElementById('pause'),compare=document.getElementById('switcher'),color=document.getElementById('color');
+const category=new URLSearchParams(location.search).get('categoria');
+const photos={
+  'APLICADOR DE SILICONE ELETRICO':'aplicador-silicone-eletrico',
+  'APLICADOR E ALINHADOR DE FITA':'aplicador-e-alinhador-de-fita',
+  'SERRA CIRCULAR':'serra-circular','SOPRADOR':'soprador','REBITADEIRA':'rebitadeira',
+  'POLICORTE':'policorte','PARAFUSADEIRA':'parafusadeira','ESMERILHADEIRA':'esmerilhadeira',
+  'MARTELETE':'martelete','SERRA MARM 110MM':'serra-marm-110mm',
+  'FURADEIRA ELETRICA':'furadeira-eletrica','SERRA TICO TICO':'serra-tico-tico'
 };
-stage.onpointermove = event => {
-  if (!drag || drag.id !== event.pointerId) return;
-  angle += (event.clientX - drag.x) * 0.8;
-  drag.x = event.clientX;
-  paint();
-};
-stage.onlostpointercapture = () => { drag = null; sync(); };
-document.addEventListener('visibilitychange', sync);
+const colorKey='gvg.maquinas.corCenario';
 try {
-  const saved = localStorage.getItem(colorKey);
-  if (/^#[0-9a-f]{6}$/i.test(saved)) color.value = saved;
+  const saved=localStorage.getItem(colorKey);
+  if (/^#[0-9a-f]{6}$/i.test(saved)) color.value=saved;
 } catch {}
-stage.style.backgroundColor = color.value;
-color.oninput = () => { stage.style.backgroundColor = color.value; };
-color.onchange = () => { try { localStorage.setItem(colorKey, color.value); } catch {} };
+stage.style.backgroundColor=color.value;
+color.oninput=()=>{stage.style.backgroundColor=color.value;};
+color.onchange=()=>{try{localStorage.setItem(colorKey,color.value);}catch{}};
 
-function unavailable() {
-  cancelAnimationFrame(frame);
-  photo.hidden = pause.disabled = switcher.disabled = true;
-  document.getElementById('error').hidden = false;
+async function openViewer(){
+  if(!Object.hasOwn(photos,category))throw new Error('Foto indisponível');
+  photo.src=photos[category]+'.webp';
+  photo.alt='Foto do cadastro · '+category;
+  await photo.decode();
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const texture=new THREE.Texture(photo);
+  texture.colorSpace=THREE.SRGBColorSpace; texture.needsUpdate=true;
+  const scene=new THREE.Scene(),model=new THREE.Group();
+  const camera=new THREE.PerspectiveCamera(30,1,1,2500);
+  const tex=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
+  const material=color=>new THREE.MeshStandardMaterial({color,roughness:.48,metalness:.09,side:THREE.DoubleSide});
+  montarModelo(category,model,tex,material);
+  scene.add(model,new THREE.HemisphereLight(0xffffff,0x88999b,1.8));
+  for(const [x,y,z,intensity] of [[-190,340,330,2.3],[240,130,-200,2.6]]){
+    const lamp=new THREE.DirectionalLight(0xffffff,intensity);
+    lamp.position.set(x,y,z); scene.add(lamp);
+  }
+  stage.append(renderer.domElement);
+  let angle=-.16,drag=null,original=false,last=0,frame=0;
+  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function render(){
+    model.rotation.y=angle;
+    renderer.render(scene,camera);
+  }
+  function tick(time){
+    if(last)angle+=Math.min(time-last,50)*.00032;
+    last=time;render();frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);last=0;
+    photo.hidden=!original;renderer.domElement.hidden=original;
+    pause.hidden=original;pause.textContent=running?'Pausar giro':'Retomar giro';
+    compare.textContent=original?'Ver em 3D':'Foto original';
+    if(!original&&!document.hidden){
+      render();
+      if(running&&!drag)frame=requestAnimationFrame(tick);
+    }
+  }
+  function layout(){
+    const w=stage.clientWidth,h=stage.clientHeight;
+    if(!w||!h)return;
+    renderer.setSize(w,h,false); camera.aspect=w/h;
+    camera.position.set(0,53,Math.max(625,965/camera.aspect));
+    camera.lookAt(0,0,0);camera.updateProjectionMatrix();sync();
+  }
+  new ResizeObserver(layout).observe(stage);
+  pause.onclick=()=>{running=!running;sync();};
+  compare.onclick=()=>{original=!original;sync();};
+  stage.onpointerdown=e=>{
+    if(original||drag||!e.isPrimary)return;
+    drag={id:e.pointerId,x:e.clientX};stage.setPointerCapture(e.pointerId);sync();
+  };
+  stage.onpointermove=e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    angle+=(e.clientX-drag.x)*.012;drag.x=e.clientX;render();
+  };
+  stage.onlostpointercapture=()=>{drag=null;sync();};
+  document.addEventListener('visibilitychange',sync);layout();
 }
-photo.onload = sync;
-photo.onerror = unavailable;
-photo.alt = category ? 'Foto da categoria ' + category : 'Parafusadeira DCD7781';
-const source = new URL(params.get('foto') || 'dcd7781.jpg', location.href);
-if (source.origin === location.origin || (source.origin === 'https://drive.google.com' && source.pathname === '/thumbnail')) {
-  photo.src = source.href;
-} else {
-  unavailable();
-}
-sync();
-</script>
-</html>
+openViewer().catch(()=>{
+  pause.hidden=compare.hidden=true;photo.hidden=!photo.naturalWidth;
+  document.getElementById('error').hidden=Boolean(photo.naturalWidth);
+});
+</script></html>
