@@ -1813,14 +1813,18 @@ const MACHINE_CATEGORY_PHOTOS = {
   "FURADEIRA ELETRICA": "https://drive.google.com/thumbnail?id=1AoQQhmx-Bhkx3FCiWaKMtWILdAq30lds&sz=w700",
   "SERRA TICO TICO": "https://drive.google.com/thumbnail?id=1voBco4-co9MZcQ2P_Je4kXZTO3TuRDNq&sz=w700"
 };
-function machinePhoto(category, title = '') {
+function machinePhotoKey(category, title = '') {
   const normalize = (value) => norm(value).replace(/\s+/g, ' ').trim().toUpperCase();
   const name = normalize(category);
   const label = normalize(title);
   const key = name || Object.keys(MACHINE_CATEGORY_PHOTOS).find(
     (item) => label === item || label.startsWith(item + ' ')
   );
-  const url = MACHINE_CATEGORY_PHOTOS[key];
+  return key;
+}
+
+function machinePhoto(category, title = '') {
+  const url = MACHINE_CATEGORY_PHOTOS[machinePhotoKey(category, title)];
   return url ? `<img class="machine-photo" src="${esc(url)}" width="32" height="32" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">` : '';
 }
 
@@ -3147,7 +3151,7 @@ function renderDetailDrawer() {
   const tab = state.detailTab || 'resumo';
   const admin = isAdmin();
   root.innerHTML = `<div class="drawer-backdrop" data-action="close-detail"></div>
-    <aside class="drawer ${supportsDrillView(eq) ? 'drill-drawer' : ''}" role="dialog" aria-modal="true" aria-label="Ficha do equipamento">
+    <aside class="drawer ${eq ? 'drill-drawer' : ''}" role="dialog" aria-modal="true" aria-label="Ficha do equipamento">
       <div class="drawer-head">
         <div class="drawer-head-top">
           <div style="min-width:0">
@@ -3172,10 +3176,12 @@ function drawDetailBody(eq, d, tab, admin) {
   const tabs = [
     ['resumo', 'Resumo'], ['historico', 'Histórico'], ['emprestimos', 'Empréstimos'], ['manutencoes', 'Manutenções'],
   ];
-  const drill = supportsDrillView(eq);
+  const category = machinePhotoKey(eq.categoria, eq.nome);
+  const photo = MACHINE_CATEGORY_PHOTOS[category];
+  const viewer = './assets/maquinas/dcd7781-360.html' + (supportsDrillView(eq) ? '' : '?' + new URLSearchParams({categoria: category, foto: photo ? new URL(photo, document.baseURI).href : ''}));
   const parts = (eq.acessorios || []).flatMap(a => {
     const codes = String(a.codigo || '').split('/').map(code => code.trim()).filter(Boolean);
-    if (drill && a.tipo === 'BATERIA' && codes.length > 1 && codes.length === Number(a.qtd)) {
+    if (a.tipo === 'BATERIA' && codes.length > 1 && codes.length === Number(a.qtd)) {
       return codes.map((codigo, i) => ({ ...a, codigo, qtd: 1, label: 'Bateria ' + (i + 1) }));
     }
     return [a];
@@ -3191,10 +3197,10 @@ function drawDetailBody(eq, d, tab, admin) {
   } else {
     body = `
       ${eq.revisar ? `<div class="alert alert-warn mb-12">${icon('alert')}<div><strong>Revisar informação importada.</strong><br>${esc(eq.motivoRevisao || 'A origem tem dados ambíguos.')} ${admin ? `<button type="button" class="link-btn" data-action="review-equipment" data-id="${esc(eq.id)}">Marcar como revisado</button>` : ''}</div></div>` : ''}
-      ${drill ? `<div class="drill-summary"><iframe class="drill-stage" title="Visualização 3D da parafusadeira DCD7781" src="./assets/maquinas/dcd7781-360.html"></iframe>${accessories}</div>` : ''}
+      <div class="drill-summary">${photo || supportsDrillView(eq) ? `<iframe class="drill-stage" title="Visualização 360° de ${esc(eq.nome)}" src="${esc(viewer)}"></iframe>` : ''}${accessories}</div>
       <div class="detail-grid">
         <div class="detail-item"><dt>Categoria</dt><dd>${esc(eq.categoria)}</dd></div>
-        ${drill ? `<div class="detail-item"><dt>Descrição</dt><dd>${esc(eq.descricao || '—')}</dd></div>` : ''}
+        <div class="detail-item"><dt>Descrição</dt><dd>${esc(eq.descricao || '—')}</dd></div>
         <div class="detail-item"><dt>Obra / local</dt><dd>${esc(eq.obra || '—')}</dd></div>
         <div class="detail-item"><dt>Preço de compra</dt><dd>${eq.preco ? fmtMoney(eq.preco) : '—'}</dd></div>
         <div class="detail-item"><dt>Código do modelo</dt><dd>${esc(eq.codigoModelo || '—')}</dd></div>
@@ -3209,7 +3215,6 @@ function drawDetailBody(eq, d, tab, admin) {
         <div class="detail-item"><dt>Criado em</dt><dd>${esc(fmtDateTime(eq.criadoEm))}</dd></div>
         <div class="detail-item"><dt>Atualizado em</dt><dd>${esc(fmtDateTime(eq.atualizadoEm))}</dd></div>
       </div>
-      ${drill ? '' : accessories}
       ${eq.acessoriosPendentes.length ? `<div class="detail-section"><h3>Acessórios pendentes</h3><div class="accessory-list">${eq.acessoriosPendentes.map((a) => `<span class="accessory-chip pending">${icon(a.tipo === 'BATERIA' ? 'battery' : 'plug')} ${esc(a.tipo === 'BATERIA' ? 'Bateria' : 'Carregador')} ${esc(a.codigo)} · ${fmtQty(a.qtd)}</span>`).join('')}</div>${eq.pendencias.length ? `<div class="small muted mt-8">${eq.pendencias.map((p) => `${esc(p.colaborador)}: ${p.acessorios.map((a) => a.tipo === 'BATERIA' ? plural(a.qtd, 'bateria', 'baterias') : plural(a.qtd, 'carregador', 'carregadores')).join(', ')}`).join(' · ')}</div>` : ''}</div>` : ''}
       ${eq.observacoes ? `<div class="detail-section"><h3>Observações</h3><div class="detail-note">${esc(eq.observacoes)}</div></div>` : ''}
     `;
