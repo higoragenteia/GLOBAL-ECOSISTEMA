@@ -1475,7 +1475,70 @@ body[data-machine-mode="night"][data-machine-theme="violet"] .machines-appearanc
 .drill-stage{width:100%;height:clamp(190px,31vh,250px);border:0}
 .drawer.drill-drawer{width:min(660px,calc(100% - 12px))}
 @media(max-width:520px){.drawer.drill-drawer{top:3vh;bottom:2vh;right:6px;border-radius:14px;overflow:hidden}.drill-summary{grid-template-columns:minmax(0,1fr);gap:10px}.drill-stage{height:clamp(165px,26vh,210px)}.drill-summary .accessory-list{flex-direction:row}}
-</style></head>
+</style><style id="machinePricesReferenceLayout">
+/* Layout exclusivo da aba Preços. */
+.machine-prices{color:#242237;min-width:0;border-radius:20px;background:#f0eef9;box-shadow:0 12px 32px #10082428;overflow:visible}
+.machine-prices svg{width:16px;height:16px;flex:none;vertical-align:middle}
+.machine-prices-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:20px 22px 24px;border:1px solid #66508e55;border-radius:20px 20px 0 0;background:radial-gradient(ellipse at 22% -90%,#8d26ed 0,#5214a4 37%,transparent 39%),linear-gradient(115deg,#171324,#242035 64%,#171222);color:#fff}
+.machine-prices-heading{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.machine-prices-heading h2{margin:0!important;font-size:23px!important;font-weight:800!important;letter-spacing:-.4px!important;color:#fff!important;line-height:1.2}
+.machine-prices-heading p{margin:5px 0 0!important;font-size:12px!important;color:#d1cadd!important;line-height:1.4}
+.machine-prices-icon{display:grid;place-items:center;width:45px;height:45px;border:1px solid #ad65ff;border-radius:13px;background:linear-gradient(145deg,#4e2580,#231335);box-shadow:inset 0 0 12px #b950ff65,0 0 15px #9e2dff50;color:#e6c5ff}
+.machine-prices-icon svg{width:27px;height:27px}
+.machine-prices-tools{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:0;flex-wrap:wrap}
+.machine-prices-search{display:flex;align-items:center;gap:9px;flex:1;min-width:200px;max-width:350px;padding:0 12px;border:1px solid #776c9766;border-radius:10px;background:#ffffff08;color:#c8bfd8;height:39px}
+.machine-prices-search input{width:100%;min-width:0;height:100%;padding:0!important;color:#fff!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:none;font:inherit;font-size:12px}
+.machine-prices-search input::placeholder{color:#bab1cc}
+.machine-prices-search:focus-within{outline:2px solid #c77bff;outline-offset:2px}
+.machine-prices-filter-btn{height:39px;padding:0 13px;border:1px solid #85749980;border-radius:10px;display:flex;gap:8px;align-items:center;color:#efe9fa;background:#ffffff05;font:inherit;font-size:12px;cursor:pointer}
+.machine-prices-filter-dot{width:6px;height:6px;background:#dba8ff;border-radius:50%}
+.machine-prices .machine-prices-new,.machine-prices .machine-prices-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #b77af0!important;color:#fff!important;background:linear-gradient(135deg,#b441f5,#7621df 62%,#4b0ab6)!important;box-shadow:inset 0 1px 0 #ffffff30,0 4px 9px #7026bd30!important;text-transform:none;white-space:nowrap}
+.machine-prices .machine-prices-new{height:39px;padding:0 15px;border-radius:10px;font-size:12px;font-weight:700}
+.machine-prices .machine-prices-save{padding:7px 11px;min-height:32px;border-radius:8px;font-size:12px;font-weight:700}
+.machine-prices button:focus-visible{outline:2px solid #aa58f1;outline-offset:3px}
+.machine-prices button:disabled{opacity:.65}
+.machine-prices-filters{display:flex;align-items:center;gap:12px;padding:15px 20px;background:#eee8fa;color:#493565;border-bottom:1px solid #d9c9ee;font-size:12px;font-weight:700}
+.machine-prices [hidden]{display:none!important}
+.machine-prices-filters .machine-category-picker{min-width:240px}
+.machine-prices-filters .machine-category-picker summary{min-height:36px;background:#fff!important;color:#402262!important;border-color:#cab8e6!important}
+.machine-prices-sheet{position:relative;padding:12px 12px 0;background:linear-gradient(145deg,#fff,#f2f0fb)!important;border:1px solid #fff;border-radius:17px;box-shadow:inset 0 0 0 6px #ffffff7a;margin-top:-8px}
+.machine-prices-scroll{width:100%;overflow-x:auto;border-radius:11px;border:1px solid #e5dff2;background:#fff;scrollbar-color:#ab8ad4 #eee8f7;box-shadow:0 4px 14px #37235810}
+.machine-prices-table{width:100%;min-width:950px;border-spacing:0;border-collapse:separate;font-size:12px;line-height:1.35;color:#211c31;background:#fff}
+.machine-prices-table thead th{padding:13px 12px;background:linear-gradient(180deg,#392063,#251044)!important;color:#f4eefd!important;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;border:0;white-space:nowrap}
+.machine-prices-table th>span{display:inline-flex;align-items:center;gap:7px}
+.machine-prices-table th svg{width:14px;height:14px;color:#d7b6f7}
+.machine-prices-table tbody tr{background:#fff!important}
+.machine-prices-table tbody tr:nth-child(even){background:#f1eff8!important}
+.machine-prices-table tbody tr:hover{background:#ebe2fc!important}
+.machine-prices-table td{padding:9px 12px;border:0;border-bottom:1px solid #e8e4f2;color:#252038!important;vertical-align:middle;background:transparent!important}
+.machine-prices-table td:first-child{position:relative;padding-left:18px}
+.machine-prices-table td:first-child:before{content:'';position:absolute;left:6px;top:20%;bottom:20%;width:3px;border-radius:3px;background:linear-gradient(#b63cff,#6a17df);box-shadow:0 0 7px #a84af333}
+.machine-prices-code{font-size:12px;font-weight:800;white-space:nowrap}
+.machine-prices-equipment{display:flex;align-items:center;gap:10px;min-width:175px}
+.machine-prices-equipment .machine-photo{display:block;flex:none;width:40px!important;height:40px!important;margin:0!important;object-fit:contain;border-radius:8px;background:#27262d;border:1px solid #d3c5e3}
+.machine-prices-equipment strong{display:block;max-width:230px;font-size:11px;line-height:1.35;font-weight:800;color:#241b35}
+.machine-prices-equipment small{display:block;color:#686077;font-size:10px;margin-top:3px}
+.machine-prices-category{display:inline-block;max-width:155px;padding:6px 9px;border-radius:9px;background:#e8ddfc;color:#4e2582;font-size:10px;font-weight:800;line-height:1.25}
+.machine-prices-worksite{display:inline-flex;align-items:center;gap:5px;max-width:150px;padding:5px 8px;border-radius:7px;background:#efedf6;color:#50455f;font-size:11px}
+.machine-prices-worksite svg{width:12px;height:12px}
+.machine-prices-dash{color:#8d849b}
+.machine-prices-quantity{display:inline-block;min-width:36px;text-align:center;padding:5px 9px;background:#ebe8f3;border:1px solid #fff;border-radius:7px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.machine-prices-money{display:flex;align-items:center;width:138px;min-height:31px;background:#fff!important;border:1px solid #bfb2d0;border-radius:7px;box-shadow:inset 0 1px 3px #2c15370a,0 1px 3px #3a235e12;color:#695e7d}
+.machine-prices-money>span{font-size:11px;padding-left:9px}
+.machine-prices-money input.price-input{min-width:0!important;width:100%!important;height:29px!important;padding:4px 7px!important;border:0!important;background:transparent!important;color:#281b40!important;box-shadow:none!important;font:inherit;font-size:12px!important;font-variant-numeric:tabular-nums;outline:none}
+.machine-prices-money:focus-within{outline:2px solid #a35be4;outline-offset:2px}
+.machine-prices-subtotal{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:103px;white-space:nowrap;padding:6px 9px;border:1px solid #fff;border-radius:8px;background:#ece9f5;color:#514164;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.machine-prices-subtotal.has-price{background:#dcf8e5;color:#206c36}
+.machine-prices-subtotal svg{width:14px;height:14px}
+.machine-prices-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 7px;color:#695d7c;font-size:11px}
+.machine-prices-summary strong{color:#41206c;font-weight:800}
+.machine-prices-empty{padding:32px 18px!important;text-align:center!important;color:#61536f!important;background:#fff!important}
+.machine-prices-table .machine-prices-empty:before{display:none}
+@media(max-width:1000px){.machine-prices-head{gap:16px;padding:18px}.machine-prices-heading{width:100%}.machine-prices-tools{justify-content:flex-start}.machine-prices-search{max-width:none}.machine-prices-table{min-width:930px}}
+@media(max-width:600px){.machine-prices{border-radius:14px}.machine-prices-head{padding:15px;border-radius:14px 14px 0 0}.machine-prices-heading h2{font-size:21px!important}.machine-prices-tools{gap:8px}.machine-prices-search{min-width:100%;order:-1}.machine-prices-sheet{padding:8px 8px 0}.machine-prices-filters{padding:12px;flex-wrap:wrap}.machine-prices-filters .machine-category-picker{min-width:0;flex:1}.machine-prices-summary{font-size:10px}}
+
+</style>
+</head>
 <body>
   <div id="boot" class="boot-screen" role="status" aria-live="polite">
     <div class="boot-mark" aria-hidden="true">GVG</div>
@@ -3005,42 +3068,73 @@ function renderPricesView() {
   const catId = state.pricesCategoria || '';
   const eqs = (state.data.equipamentos || []).filter((e) => e.status !== 'INATIVO' && (!catId || e.categoriaId === catId));
   const geral = (state.data.equipamentos || []).filter((e) => e.status !== 'INATIVO');
-  const total = eqs.reduce((s, e) => s + (Number(e.preco) || 0) * (Number(e.quantidadeTotal) || 0), 0);
   const totalGeral = geral.reduce((s, e) => s + (Number(e.preco) || 0) * (Number(e.quantidadeTotal) || 0), 0);
-  const comPreco = eqs.filter((e) => (Number(e.preco) || 0) > 0).length;
+  const filtersOpen = !!state.pricesFiltersOpen || !!catId;
+  const saveIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>';
   main.innerHTML = `
-    <div class="page-head"><div><div class="eyebrow">Levantamento de valores</div><h2>Preços dos equipamentos</h2><p>Informe o preço de compra de cada material. O subtotal é preço × quantidade e o total mostra quanto em dinheiro de maquinários está registrado.</p></div></div>
-    <div class="filter-bar">
-      <label class="filter-search">${icon('money')}<span class="muted" style="font-weight:800">Total geral: ${fmtMoney(totalGeral)}</span></label>
-      <select class="select" id="priceCategory" aria-label="Categoria">
-        <option value="">Todas as categorias</option>
-        ${cats.map((c) => `<option value="${esc(c.id)}" ${catId === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}
-      </select>
-      <span class="result-count"><strong>${fmtMoney(total)}</strong> no filtro · ${fmtQty(comPreco)}/${fmtQty(eqs.length)} com preço</span>
-    </div>
-    <div class="card mt-16">
-      <div class="card-body">
-        ${eqs.length ? `<div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Código</th><th>Equipamento</th><th>Categoria</th><th>Obra</th><th>Qtd.</th><th>Preço (R$)</th><th>Subtotal</th><th style="text-align:right">Ações</th></tr></thead>
-          <tbody>${eqs.map((e) => `<tr>
-            <td><span class="cell-code">${esc(e.codigo)}</span></td>
-            <td><span class="cell-main machine-equipment-label">${machinePhoto(e.categoria, e.nome)}<span>${esc(e.nome)}</span></span></td>
-            <td>${esc(e.categoria)}</td>
-            <td>${esc(e.obra || '—')}</td>
-            <td>${fmtQty(e.quantidadeTotal)}</td>
-            <td>${isAdmin() ? `<input id="priceInput-${esc(e.id)}" class="price-input" type="number" min="0" step="0.01" value="${esc(e.preco || '')}" placeholder="0,00">` : esc(e.preco ? fmtMoney(e.preco) : '—')}</td>
-            <td>${fmtMoney((Number(e.preco) || 0) * (Number(e.quantidadeTotal) || 0))}</td>
-            <td style="text-align:right">${isAdmin() ? `<button type="button" class="btn btn-sm btn-secondary" data-action="save-price" data-id="${esc(e.id)}">Salvar</button>` : ''}</td>
-          </tr>`).join('')}</tbody>
-        </table></div>` : `<div class="card">${emptyState('package', 'Nenhum equipamento', 'Cadastre equipamentos para informar os preços.')}</div>`}
+    <section class="machine-prices" aria-label="Preços dos equipamentos">
+      <header class="machine-prices-head">
+        <div class="machine-prices-heading"><span class="machine-prices-icon">${icon('drill')}</span><div><h2>Equipamentos</h2><p>Cadastro e precificação de equipamentos</p></div></div>
+        <div class="machine-prices-tools">
+          <label class="machine-prices-search">${icon('search')}<input id="priceSearch" type="search" aria-label="Buscar equipamento na aba Preços" placeholder="Buscar por código, equipamento ou categoria…" value="${esc(state.pricesSearch || '')}" autocomplete="off"></label>
+          <button type="button" class="machine-prices-filter-btn" id="priceFiltersToggle" aria-expanded="${filtersOpen}" aria-controls="priceFiltersPanel">${icon('filter')} Filtros${catId ? '<span class="machine-prices-filter-dot" aria-label="Filtro ativo"></span>' : ''}</button>
+          ${isAdmin() ? `<button type="button" class="btn machine-prices-new" data-action="new-equipment">${icon('plus')} Novo equipamento</button>` : ''}
+        </div>
+      </header>
+      <div class="machine-prices-filters" id="priceFiltersPanel" ${filtersOpen ? '' : 'hidden'}>
+        <span>Categoria</span><select class="select" id="priceCategory" aria-label="Categoria dos equipamentos">
+          <option value="">Todas as categorias</option>
+          ${cats.map((c) => `<option value="${esc(c.id)}" ${catId === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}
+        </select>
       </div>
-    </div>
+      <div class="machine-prices-sheet">
+        ${eqs.length ? `<div class="machine-prices-scroll"><table class="machine-prices-table">
+          <thead><tr>
+            <th scope="col"><span>${icon('tag')} Código</span></th><th scope="col"><span>${icon('package')} Equipamento</span></th>
+            <th scope="col"><span>${icon('tag')} Categoria</span></th><th scope="col"><span>${icon('mapPin')} Obra</span></th>
+            <th scope="col"><span>${icon('list')} Qtd.</span></th><th scope="col"><span>${icon('money')} Preço (R$)</span></th>
+            <th scope="col"><span>${icon('money')} Subtotal</span></th><th scope="col"><span>${icon('sliders')} Ações</span></th>
+          </tr></thead>
+          <tbody>${eqs.map((e) => `<tr data-price-row data-price-search="${esc(norm([e.codigo, e.nome, e.categoria, e.obra, e.modelo, e.codigoModelo].join(' ')))}" data-price-id="${esc(e.id)}">
+            <td><span class="machine-prices-code">${esc(e.codigo)}</span></td>
+            <td><span class="machine-prices-equipment">${machinePhoto(e.categoria, e.nome)}<span><strong>${esc(e.nome)}</strong>${e.modelo || e.codigoModelo ? `<small>${esc(e.modelo || e.codigoModelo)}</small>` : ''}</span></span></td>
+            <td><span class="machine-prices-category">${esc(e.categoria || '—')}</span></td>
+            <td>${e.obra ? `<span class="machine-prices-worksite">${icon('package')} ${esc(e.obra)}</span>` : '<span class="machine-prices-dash">—</span>'}</td>
+            <td><span class="machine-prices-quantity">${fmtQty(e.quantidadeTotal)}</span></td>
+            <td>${isAdmin() ? `<label class="machine-prices-money"><span aria-hidden="true">R$</span><input id="priceInput-${esc(e.id)}" class="price-input" aria-label="Preço de compra de ${esc(e.codigo || e.nome)}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.preco || '')}" placeholder="0,00"></label>` : `<span class="machine-prices-readonly">${esc(e.preco ? fmtMoney(e.preco) : '—')}</span>`}</td>
+            <td><span class="machine-prices-subtotal${Number(e.preco) > 0 ? ' has-price' : ''}">${icon('money')}${fmtMoney((Number(e.preco) || 0) * (Number(e.quantidadeTotal) || 0))}</span></td>
+            <td>${isAdmin() ? `<button type="button" class="btn btn-sm machine-prices-save" data-action="save-price" data-id="${esc(e.id)}" aria-label="Salvar preço de ${esc(e.codigo || e.nome)}">${saveIcon} Salvar</button>` : '<span class="machine-prices-dash">—</span>'}</td>
+          </tr>`).join('')}
+          <tr id="priceSearchEmpty" hidden><td colspan="8" class="machine-prices-empty">Nenhum equipamento encontrado para esta busca.</td></tr></tbody>
+        </table></div>` : `<div class="machine-prices-empty">${emptyState('package', 'Nenhum equipamento', 'Cadastre equipamentos para informar os preços.')}</div>`}
+        <footer class="machine-prices-summary"><span>Total geral <strong>${fmtMoney(totalGeral)}</strong></span><span id="priceVisibleSummary" aria-live="polite"></span></footer>
+      </div>
+    </section>
   `;
   hydrateIcons(main);
   const sel = $('priceCategory');
   illustratedCategoryFilter('priceCategory');
   if (sel) sel.addEventListener('change', () => { state.pricesCategoria = sel.value; renderPricesView(); });
+  $('priceFiltersToggle').addEventListener('click', () => {
+    const panel = $('priceFiltersPanel');
+    panel.hidden = !panel.hidden;
+    state.pricesFiltersOpen = !panel.hidden;
+    $('priceFiltersToggle').setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  const applySearch = () => {
+    const q = norm(state.pricesSearch || '').trim();
+    const visible = eqs.filter((e) => norm([e.codigo, e.nome, e.categoria, e.obra, e.modelo, e.codigoModelo].join(' ')).includes(q));
+    main.querySelectorAll('[data-price-row]').forEach((row) => { row.hidden = !row.dataset.priceSearch.includes(q); });
+    const empty = $('priceSearchEmpty');
+    if (empty) empty.hidden = visible.length > 0;
+    const total = visible.reduce((s, e) => s + (Number(e.preco) || 0) * (Number(e.quantidadeTotal) || 0), 0);
+    const comPreco = visible.filter((e) => (Number(e.preco) || 0) > 0).length;
+    $('priceVisibleSummary').innerHTML = `<strong>${fmtMoney(total)}</strong> no filtro · ${fmtQty(comPreco)}/${fmtQty(visible.length)} com preço`;
+  };
+  $('priceSearch').addEventListener('input', (event) => { state.pricesSearch = event.target.value; applySearch(); });
+  applySearch();
 }
+
 
 /* ---------- Auditoria ---------- */
 function renderAuditView() {
@@ -4220,3 +4314,4 @@ else init();
   </script>
 <script>(function(){try{if(window.top&&window.top!==window)window.top.postMessage({type:'gvg-panel-ready'},'*');}catch(e){}})();</script></body>
 </html>
+
