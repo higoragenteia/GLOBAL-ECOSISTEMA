@@ -1599,6 +1599,12 @@ button.machine-identity-avatar:focus-visible{outline:3px solid #9b50d1;outline-o
 @media(max-width:600px){#main>.page-head{padding:18px;border-radius:15px}#main .entity-grid{grid-template-columns:minmax(0,1fr);gap:14px}#main .entity-card{padding:16px}.machine-identity-avatar{width:58px;height:58px;min-width:58px}#main .filter-bar{padding:11px}.machine-identity-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style>
+
+<style id="machineSidebarGearMotion">
+.sidebar::before { transform-origin:50% 50%; animation:machineSidebarGearTurn 28s linear infinite; }
+@keyframes machineSidebarGearTurn { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .sidebar::before { animation:none; } }
+</style>
 </head>
 <body>
   <div id="boot" class="boot-screen" role="status" aria-live="polite">
