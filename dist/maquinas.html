@@ -1538,6 +1538,67 @@ body[data-machine-mode="night"][data-machine-theme="violet"] .machines-appearanc
 @media(max-width:600px){.machine-prices{border-radius:14px}.machine-prices-head{padding:15px;border-radius:14px 14px 0 0}.machine-prices-heading h2{font-size:21px!important}.machine-prices-tools{gap:8px}.machine-prices-search{min-width:100%;order:-1}.machine-prices-sheet{padding:8px 8px 0}.machine-prices-filters{padding:12px;flex-wrap:wrap}.machine-prices-filters .machine-category-picker{min-width:0;flex:1}.machine-prices-summary{font-size:10px}}
 
 </style>
+<style id="machineUnifiedPurpleMenus">
+/* Padrão roxo e claro nos menus internos; login e visualizador 360 preservados. */
+#main{--navy:#251b3b;--text:#2e2640;--text-2:#3d3053;--muted:#71627f;--muted-2:#7e6e8e;--line:#e0d2f0;--line-2:#d4bde9;--surface:#fff;--surface-2:#f3eefb;--blue:#8d27d9;--blue-2:#7220bb;--blue-3:#eee2fb;--gold-2:#7930a8;--gold-3:#f4e8fc;color:var(--text)}
+#main>.page-head{position:relative;display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:22px 24px;border:1px solid #6d438c;border-radius:18px;background:radial-gradient(ellipse at 96% -65%,#8c26c8 0,#4a176e 42%,transparent 44%),linear-gradient(115deg,#20192b,#302139 68%,#21162e);box-shadow:0 3px 0 #ded0ec,0 8px 18px #54207318;color:#fff}
+#main>.page-head h2{color:#fff!important;text-shadow:none;font-size:clamp(21px,2vw,29px);letter-spacing:-.5px}
+#main>.page-head p{color:#d7c6e5!important;max-width:780px;font-size:12px;line-height:1.6}
+#main>.page-head .eyebrow{color:#dba3ff!important}
+#main>.page-head .btn-primary,#main .btn-primary{background:linear-gradient(135deg,#bc44f1,#8820d3 62%,#6413ad)!important;border-color:#b36beb!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff2c,0 4px 10px #7b25aa25}
+#main .filter-bar{border:1px solid #dfd2ee;border-radius:13px;padding:13px 15px;background:linear-gradient(135deg,#fff,#f4eefb);box-shadow:0 3px 12px #4f246009;color:#4e3b65}
+#main .filter-search{background:#fff;border-color:#dccbea;border-radius:10px;color:#8355a3}
+#main .filter-search input{background:transparent;color:#30203f}
+#main .filter-search input::placeholder{color:#8b789c}
+#main .select{background:#fff;color:#4b335e;border-color:#d7c1e8;border-radius:9px}
+#main .card,#main .stat-card{background:linear-gradient(150deg,#fff,#f6f1fc)!important;border-color:#ddc8ef;box-shadow:inset 0 1px 0 #fff,0 3px 0 #d8c8e6,0 7px 17px #57336c12;border-radius:16px}
+#main .card-head{background:linear-gradient(115deg,#faf7fe,#f0e5fa);border-bottom-color:#e1d0ef;color:#4b2d66}
+#main .card-title,#main .stat-value{color:#3b2156}
+#main .stat-card:hover{border-color:#b778e4;box-shadow:0 6px 18px #723b921d}
+#main .table-wrap{background:#fff;border:1px solid #e3d7ef;border-radius:12px;scrollbar-color:#aa7bd0 #eee4f6}
+#main .data-table thead th{background:linear-gradient(180deg,#432368,#2d174b);color:#f4ebff;border-color:#5d357d;font-size:10px}
+#main .data-table tbody tr:nth-child(odd){background:#fff}
+#main .data-table tbody tr:nth-child(even){background:#f3edf9}
+#main .data-table tbody tr:hover{background:#eae0f7}
+#main .data-table td{color:#342342;border-color:#e8def1}
+#main .data-table .cell-main,#main .data-table .cell-code{color:#32203e}
+#main .data-table .cell-sub{color:#7b668d}
+#main .entity-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:17px}
+#main .entity-card{background:linear-gradient(145deg,#fff 8%,#fbf8ff 55%,#efe5fa 100%)!important;border:1px solid #cda5ef!important;border-radius:20px;padding:18px;box-shadow:inset 0 1px 0 #fff,0 3px 0 #d3bde6,0 7px 16px #5b30741a;gap:14px;min-width:0}
+#main .entity-head{gap:9px;align-items:flex-start}
+#main .entity-head>.flex{min-width:0;gap:12px;flex:1}
+#main .entity-head>.flex>div{min-width:0}
+#main .entity-title{color:#291638;font-size:14px;font-weight:850;overflow-wrap:anywhere}
+#main .entity-sub{color:#80688e;font-size:10.5px;line-height:1.4}
+#main .entity-card .small.muted{color:#7c658a;font-size:11px}
+#main .entity-metrics{border-color:#dbc3ed;padding-top:13px;gap:12px}
+#main .entity-metric{flex:1;min-width:60px;color:#725782;font-size:10px}
+#main .entity-metric strong{color:#492267;font-size:20px;margin-bottom:3px}
+#main .entity-actions{gap:5px;align-items:center;padding-top:2px}
+#main .entity-actions .btn{font-size:10.5px;padding:8px 7px;min-height:32px;line-height:1.25;border-radius:9px}
+#main .entity-actions .btn-secondary{background:linear-gradient(135deg,#bb46ed,#8623cf 62%,#6317a6)!important;border-color:#a962dc!important;color:#fff!important;box-shadow:0 4px 8px #8732b52a;flex-shrink:0;padding-inline:10px}
+#main .entity-actions .btn-ghost{color:#4b2c60;background:transparent;border-color:transparent;box-shadow:none}
+#main .entity-actions .btn-ghost:hover{background:#eadcf5;border-color:#d0b4e5}
+#main .entity-actions [data-action^="delete-"]{color:#a73450}
+#main .entity-card .badge{flex-shrink:0;font-size:10px;padding:5px 9px}
+#main .entity-card .badge.green{color:#237b39;background:linear-gradient(#f2ffed,#d7f4d0);border-color:#a8d5a2}
+#main .entity-note{background:#f5eafa;color:#68417d;border-color:#ddc3eb}
+#main .help-num{background:#ead7f7;color:#7934a6}
+#main .pagination .btn{border-color:#d8bfe9;color:#633385;background:#f8f3fc}
+.machine-identity-avatar{position:relative;isolation:isolate;display:inline-grid;place-items:center;width:64px;height:64px;min-width:64px;flex:none;padding:0;overflow:hidden;border:1px solid #d5b3f0;border-radius:15px;background:linear-gradient(145deg,#ead9ff,#e2c4f8);box-shadow:inset 0 1px 0 #ffffffa0,0 2px 5px #8f43bd18;vertical-align:middle;color:#8742af}
+button.machine-identity-avatar{cursor:pointer}
+.machine-identity-avatar img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover}
+.machine-identity-avatar img[hidden]{display:none}
+.machine-identity-fallback{position:absolute;inset:0;display:grid;place-items:center}
+.machine-identity-fallback svg{width:28px;height:28px}
+button.machine-identity-avatar:focus-visible{outline:3px solid #9b50d1;outline-offset:3px}
+.machine-identity-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.machine-identity-choice{display:flex;align-items:center;flex-direction:column;gap:7px;padding:8px 5px;background:#f6effb;border:1px solid #d9bdeb;border-radius:13px;color:#553565;font:inherit;font-size:10px;cursor:pointer}
+.machine-identity-choice img{display:block;width:100%;max-width:80px;aspect-ratio:1;height:auto;border-radius:10px}
+.machine-identity-choice.selected{outline:2px solid #a74bd8;outline-offset:1px;background:#e9d6f7}
+@media(max-width:600px){#main>.page-head{padding:18px;border-radius:15px}#main .entity-grid{grid-template-columns:minmax(0,1fr);gap:14px}#main .entity-card{padding:16px}.machine-identity-avatar{width:58px;height:58px;min-width:58px}#main .filter-bar{padding:11px}.machine-identity-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
 </head>
 <body>
   <div id="boot" class="boot-screen" role="status" aria-live="polite">
@@ -2952,13 +3013,82 @@ function manCard(m) {
   </article>`;
 }
 
+/* Ilustrações de apresentação: não alteram o cadastro ou permissões. */
+const MACHINE_IDENTITY_ART = {
+  'person-1': 'Funcionário 1', 'person-2': 'Funcionário 2',
+  'person-3': 'Funcionária 1', 'person-4': 'Funcionária 2',
+  'person-5': 'Pessoa 1', 'person-6': 'Pessoa 2',
+  warehouse: 'Galpão / unidade', house: 'Casa / obra / local'
+};
+const MACHINE_IDENTITY_KEY = 'gvg.maquinas.identityArt.v1';
+function machineIdentityPreference(record, isPlace) {
+  const key = (isPlace ? 'obra:' : 'colab:') + String(record.id || norm(record.nome));
+  try {
+    const saved = JSON.parse(localStorage.getItem(MACHINE_IDENTITY_KEY) || '{}');
+    if (saved && Object.hasOwn(MACHINE_IDENTITY_ART, saved[key])) return saved[key];
+  } catch (_) {}
+  const name = norm(record.nome).trim().replace(/\s+/g, ' ');
+  if (/^(?:gvg\s*[-/]?\s*)?(?:afogados|imbiribeira)(?:\s*[-/]?\s*(?:gvg|galpao|unidade|fabrica))?$/.test(name) || /^(?:galpao|deposito|almoxarifado|fabrica|unidade)\b/.test(name)) return 'warehouse';
+  const explicitPlace = String(record.tipo || '').toUpperCase() === 'LOCAL';
+  const matchesWorksite = (state.data?.obras || []).some((o) => norm(o.nome).trim() === name);
+  if (isPlace || explicitPlace || matchesWorksite) return 'house';
+  // As pessoas da prévia aprovada conservam os personagens apresentados.
+  if (/^edinho(?:\s*\/|$)/.test(name)) return name.includes('/') ? 'person-6' : 'person-2';
+  if (/^(?:acm[- ]?david|delcilio|diego nascimento)$/.test(name)) return 'person-1';
+  return 'person-5';
+}
+function machineIdentityAvatar(record, isPlace = false) {
+  const art = machineIdentityPreference(record, isPlace);
+  const tag = isAdmin() ? 'button' : 'span';
+  const action = isAdmin() ? ` type="button" data-machine-avatar-pick="${esc(record.id || record.nome)}" data-machine-avatar-kind="${isPlace ? 'obra' : 'colab'}" aria-label="Alterar ilustração de ${esc(record.nome)}" title="Alterar ilustração"` : '';
+  return `<${tag} class="machine-identity-avatar"${action}><span aria-hidden="true" class="machine-identity-fallback">${icon(art === 'warehouse' || art === 'house' ? 'package' : 'users')}</span><img src="assets/maquinas/avatars/${art}.webp" width="64" height="64" alt="" loading="lazy" onerror="this.hidden=true"></${tag}>`;
+}
+function openMachineIdentityPicker(record, isPlace) {
+  if (!isAdmin() || !record) return;
+  const current = machineIdentityPreference(record, isPlace);
+  openModal({
+    title: 'Ilustração do cadastro', subtitle: record.nome, size: 'sm',
+    body: `<div class="machine-identity-choices">${Object.entries(MACHINE_IDENTITY_ART).map(([id, label]) => `<button type="button" class="machine-identity-choice${id === current ? ' selected' : ''}" data-machine-art="${id}" aria-pressed="${id === current}"><img src="assets/maquinas/avatars/${id}.webp" width="80" height="80" alt=""><span>${esc(label)}</span></button>`).join('')}</div><p class="form-help">Escolha a ilustração deste cartão. Preferência visual salva neste navegador.</p>`,
+    foot: '<button type="button" class="btn btn-ghost" data-action="close-modal">Fechar</button>',
+    onMount: () => {
+      document.querySelectorAll('[data-machine-art]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (!isAdmin() || !Object.hasOwn(MACHINE_IDENTITY_ART, button.dataset.machineArt)) return;
+          const key = (isPlace ? 'obra:' : 'colab:') + String(record.id || norm(record.nome));
+          try {
+            let saved = JSON.parse(localStorage.getItem(MACHINE_IDENTITY_KEY) || '{}');
+            if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+            saved[key] = button.dataset.machineArt;
+            localStorage.setItem(MACHINE_IDENTITY_KEY, JSON.stringify(saved));
+          } catch (_) { showToast('Não foi possível salvar a preferência neste navegador.', 'error'); return; }
+          document.querySelectorAll('[data-machine-art]').forEach((option) => {
+            const selected = option === button;
+            option.classList.toggle('selected', selected);
+            option.setAttribute('aria-pressed', String(selected));
+          });
+          renderCurrentView();
+        });
+      });
+    }
+  });
+}
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-machine-avatar-pick]');
+  if (!button || !isAdmin()) return;
+  const place = button.dataset.machineAvatarKind === 'obra';
+  const list = place ? state.data?.obras : state.data?.colaboradores;
+  const record = (list || []).find((item) => String(item.id || item.nome) === button.dataset.machineAvatarPick);
+  if (record) openMachineIdentityPicker(record, place);
+});
+
+
 /* ---------- Colaboradores ---------- */
 function renderCollaboratorsView() {
   const main = $('main');
   const q = norm(state.colabSearch);
   const list = (state.data.colaboradores || []).filter((c) => !q || norm([c.nome, c.tipo, c.funcao, c.email, c.telefone, c.localObra].join(' ')).indexOf(q) >= 0);
   main.innerHTML = `
-    <div class="page-head"><div><div class="eyebrow">Responsáveis</div><h2>Quem está com o quê</h2><p>Pessoas, grupos e locais que recebem equipamentos. Cadastrar um colaborador não cria acesso ao sistema.</p></div><div class="page-actions">${isAdmin() ? `<button type="button" class="btn btn-primary" data-action="new-collaborator">${icon('userPlus')} Novo colaborador</button>` : ''}</div></div>
+    <div class="page-head"><div><div class="eyebrow">Responsáveis</div><h2>Colaboradores e locais</h2><p>Pessoas, grupos e locais que recebem equipamentos. Cadastrar um colaborador não cria acesso ao sistema.</p></div><div class="page-actions">${isAdmin() ? `<button type="button" class="btn btn-primary" data-action="new-collaborator">${icon('userPlus')} Novo colaborador</button>` : ''}</div></div>
     <div class="filter-bar"><label class="filter-search">${icon('search')}<input id="colabSearch" type="search" placeholder="Buscar nome, função, local ou contato…" value="${esc(state.colabSearch)}"></label><span class="result-count"><strong>${fmtQty(list.length)}</strong> colaborador(es)</span></div>
     ${list.length ? `<div class="entity-grid">${list.map(colabCard).join('')}</div>` : `<div class="card">${emptyState('users', 'Nenhum colaborador encontrado', 'Ajuste a busca ou cadastre um novo colaborador.')}</div>`}
   `;
@@ -2969,7 +3099,7 @@ function renderCollaboratorsView() {
 function colabCard(c) {
   const admin = isAdmin();
   return `<article class="entity-card" style="${c.ativo ? '' : 'opacity:.72;'}">
-    <div class="entity-head"><div class="flex"><span class="avatar">${esc(initials(c.nome))}</span><div><div class="entity-title">${esc(c.nome)}</div><div class="entity-sub">${esc(TIPO_COLAB_LABEL[c.tipo] || c.tipo || 'Não informado')}${c.funcao ? ' · ' + esc(c.funcao) : ''}</div></div></div><span class="badge ${c.ativo ? 'green' : 'gray'}">${c.ativo ? 'Ativo' : 'Inativo'}</span></div>
+    <div class="entity-head"><div class="flex">${machineIdentityAvatar(c)}<div><div class="entity-title">${esc(c.nome)}</div><div class="entity-sub">${esc(TIPO_COLAB_LABEL[c.tipo] || c.tipo || 'Não informado')}${c.funcao ? ' · ' + esc(c.funcao) : ''}</div></div></div><span class="badge ${c.ativo ? 'green' : 'gray'}">${c.ativo ? 'Ativo' : 'Inativo'}</span></div>
     <div class="small muted">${c.email ? esc(c.email) : ''}${c.telefone ? (c.email ? ' · ' : '') + esc(c.telefone) : ''}${!c.email && !c.telefone ? 'Sem contato informado' : ''}</div>
     ${(c.localObra || c.setor) ? `<div class="small muted">${c.localObra ? `${icon('mapPin')} ${esc(c.localObra)}` : ''}${c.localObra && c.setor ? ' · ' : ''}${c.setor ? 'Setor: ' + esc(c.setor) : ''}</div>` : ''}
     <div class="entity-metrics"><div class="entity-metric"><strong>${fmtQty(c.equipamentosAtuais)}</strong>equipamento(s)</div><div class="entity-metric"><strong>${fmtQty(c.emprestimosAbertos)}</strong>empréstimo(s)</div><div class="entity-metric"><strong>${fmtQty(c.acessoriosPendentes)}</strong>acessório(s)</div></div>
@@ -3024,7 +3154,7 @@ function obraCard(o) {
   const admin = isAdmin();
   const total = (state.data.equipamentos || []).filter((e) => e.obraId === o.id).length;
   return `<article class="entity-card" style="${o.ativo ? '' : 'opacity:.72;'}">
-    <div class="entity-head"><div><div class="entity-title">${esc(o.nome)}</div><div class="entity-sub">Local de alocação dos equipamentos</div></div><span class="badge ${o.ativo ? 'green' : 'gray'}">${o.ativo ? 'Ativa' : 'Inativa'}</span></div>
+    <div class="entity-head"><div class="flex">${machineIdentityAvatar(o, true)}<div><div class="entity-title">${esc(o.nome)}</div><div class="entity-sub">Local de alocação dos equipamentos</div></div></div><span class="badge ${o.ativo ? 'green' : 'gray'}">${o.ativo ? 'Ativa' : 'Inativa'}</span></div>
     <div class="entity-metrics"><div class="entity-metric"><strong>${fmtQty(total)}</strong>equipamento(s)</div></div>
     <div class="entity-actions">
       <button type="button" class="btn btn-sm btn-secondary" data-action="filter-obra" data-id="${esc(o.id)}">Ver equipamentos</button>
@@ -4314,4 +4444,5 @@ else init();
   </script>
 <script>(function(){try{if(window.top&&window.top!==window)window.top.postMessage({type:'gvg-panel-ready'},'*');}catch(e){}})();</script></body>
 </html>
+
 
