@@ -3018,7 +3018,7 @@ const MACHINE_IDENTITY_ART = {
   'person-1': 'Funcionário 1', 'person-2': 'Funcionário 2',
   'person-3': 'Funcionária 1', 'person-4': 'Funcionária 2',
   'person-5': 'Pessoa 1', 'person-6': 'Pessoa 2',
-  warehouse: 'Galpão / unidade', house: 'Casa / obra / local'
+  warehouse: 'Galpão / unidade', house: 'Prédio / obra / local'
 };
 const MACHINE_IDENTITY_KEY = 'gvg.maquinas.identityArt.v1';
 function machineIdentityPreference(record, isPlace) {
@@ -3041,14 +3041,14 @@ function machineIdentityAvatar(record, isPlace = false) {
   const art = machineIdentityPreference(record, isPlace);
   const tag = isAdmin() ? 'button' : 'span';
   const action = isAdmin() ? ` type="button" data-machine-avatar-pick="${esc(record.id || record.nome)}" data-machine-avatar-kind="${isPlace ? 'obra' : 'colab'}" aria-label="Alterar ilustração de ${esc(record.nome)}" title="Alterar ilustração"` : '';
-  return `<${tag} class="machine-identity-avatar"${action}><span aria-hidden="true" class="machine-identity-fallback">${icon(art === 'warehouse' || art === 'house' ? 'package' : 'users')}</span><img src="assets/maquinas/avatars/${art}.webp" width="64" height="64" alt="" loading="lazy" onerror="this.hidden=true"></${tag}>`;
+  return `<${tag} class="machine-identity-avatar"${action}><span aria-hidden="true" class="machine-identity-fallback">${icon(art === 'warehouse' || art === 'house' ? 'package' : 'users')}</span><img src="assets/maquinas/avatars/${art === 'house' ? 'building' : art}.webp" width="64" height="64" alt="" loading="lazy" onerror="this.hidden=true"></${tag}>`;
 }
 function openMachineIdentityPicker(record, isPlace) {
   if (!isAdmin() || !record) return;
   const current = machineIdentityPreference(record, isPlace);
   openModal({
     title: 'Ilustração do cadastro', subtitle: record.nome, size: 'sm',
-    body: `<div class="machine-identity-choices">${Object.entries(MACHINE_IDENTITY_ART).map(([id, label]) => `<button type="button" class="machine-identity-choice${id === current ? ' selected' : ''}" data-machine-art="${id}" aria-pressed="${id === current}"><img src="assets/maquinas/avatars/${id}.webp" width="80" height="80" alt=""><span>${esc(label)}</span></button>`).join('')}</div><p class="form-help">Escolha a ilustração deste cartão. Preferência visual salva neste navegador.</p>`,
+    body: `<div class="machine-identity-choices">${Object.entries(MACHINE_IDENTITY_ART).map(([id, label]) => `<button type="button" class="machine-identity-choice${id === current ? ' selected' : ''}" data-machine-art="${id}" aria-pressed="${id === current}"><img src="assets/maquinas/avatars/${id === 'house' ? 'building' : id}.webp" width="80" height="80" alt=""><span>${esc(label)}</span></button>`).join('')}</div><p class="form-help">Escolha a ilustração deste cartão. Preferência visual salva neste navegador.</p>`,
     foot: '<button type="button" class="btn btn-ghost" data-action="close-modal">Fechar</button>',
     onMount: () => {
       document.querySelectorAll('[data-machine-art]').forEach((button) => {
