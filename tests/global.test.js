@@ -92,8 +92,21 @@ test('Cotações: m² aceita área fracionada, calcula desconto/frete e preserva
  a.call('salvarCotacao',payload);const saved=a.call('getBootstrap').data.cotacoes.find(q=>q.unidade==='m²'&&q.quantidade===12.5);assert.ok(saved);assert.equal(saved.precoTotal,920);
  a.call('salvarCotacao',{...payload,id:saved.id,quantidade:0.5});assert.equal(a.call('getBootstrap').data.cotacoes.find(q=>q.id===saved.id).precoTotal,56);
  for(const quantidade of [0,-1])assert.throws(()=>a.call('salvarCotacao',{...payload,quantidade}),/área/);
- assert.throws(()=>a.call('salvarCotacao',{...payload,unidade:'un'}),/inteiro/);
+ a.call('salvarCotacao',{...payload,quantidade:212.05,unidade:'un'});assert.ok(a.call('getBootstrap').data.cotacoes.some(q=>q.unidade==='un'&&q.quantidade===212.05));
  a.call('salvarCotacao',{...payload,quantidade:2,unidade:'un'});assert.ok(a.call('getBootstrap').data.cotacoes.some(q=>q.unidade==='un'&&q.quantidade===2&&q.precoTotal===164));
+ a.call('salvarCotacao',{...payload,quantidade:60,unidade:'kg',precoUnitario:27,desconto:0,frete:0});
+ assert.ok(a.call('getBootstrap').data.cotacoes.some(q=>q.unidade==='kg'&&q.quantidade===60&&q.precoTotal===1620));
+ a.call('salvarCotacao',{...payload,quantidade:60,pesoUnitario:2.5,unidade:'kg/un',precoUnitario:27,desconto:0,frete:0});
+ const porItem=a.call('getBootstrap').data.cotacoes.find(q=>q.unidade==='kg/un');
+ assert.ok(porItem);assert.equal(porItem.pesoUnitario,2.5);assert.equal(porItem.precoTotal,4050);
+ a.call('salvarCotacao',{...payload,id:porItem.id,quantidade:60,pesoUnitario:2.5,unidade:'kg/un',precoUnitario:30,desconto:0,frete:0});
+ assert.equal(a.call('getBootstrap').data.cotacoes.find(q=>q.id===porItem.id).precoTotal,4500);
+ assert.throws(()=>a.call('salvarCotacao',{...payload,quantidade:60,pesoUnitario:0,unidade:'kg/un'}),/peso de cada item/);
+ a.call('salvarCotacao',{...payload,quantidade:'212,20',unidade:'kg',precoUnitario:27,desconto:0,frete:0});
+ assert.ok(a.call('getBootstrap').data.cotacoes.some(q=>q.unidade==='kg'&&q.quantidade===212.2&&q.precoTotal===5729.4));
+ const quoteHtml=readFileSync(new URL('../dist/fornecedores.html',import.meta.url),'utf8');
+ assert.match(quoteHtml,/field\('quantidade','Quantidade',String\(q\.quantidade\|\|1\)\.replace\('\.',','\),'text'/);
+ assert.match(quoteHtml,/field\('pesoUnitario','Peso de cada item \(kg\)'.*'text'/);
 });
 
 // Run the real panel permission functions against the account/access matrix.
