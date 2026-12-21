@@ -916,7 +916,7 @@
       rows.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
       const toolbar='<div class="toolbar"><div class="grow"><input style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar compra, pedido, nota..." value="'+escAttr(f.compras)+'" onchange="app.setFilter(\'compras\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'comprasStatus\',this.value)"><option value="">Todas as situações</option>'+['Pendente','Em trânsito','Entregue','Atrasada','Cancelada'].map(x=>'<option '+(f.comprasStatus===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openPurchase()">+ Nova compra</button>':''):'')+'</div>';
       const table=rows.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Data / ID</th><th>Fornecedor</th><th>Produto</th><th class="num">Qtd</th><th class="num">Total</th><th>Pedido / NF</th><th>Entrega</th><th class="actions">Ações</th></tr></thead><tbody>'+rows.map(x=>
-        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td>'+productCell(productsById.get(String(x.produtoId)),x.produtoId)+'</td><td class="num">'+esc(number(x.quantidade))+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+esc(x.pedido||'—')+'<div class="small">'+esc(x.notaFiscal||'')+'</div></td><td>'+badge(x.situacao)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openPurchase(\''+jsq(x.id)+'\')">Editar</button>':'<span class="muted">Consulta</span>')+'</td></tr>'
+        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td>'+productCell(productsById.get(String(x.produtoId)),x.produtoId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+esc(x.pedido||'—')+'<div class="small">'+esc(x.notaFiscal||'')+'</div></td><td>'+badge(x.situacao)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openPurchase(\''+jsq(x.id)+'\')">Editar</button>':'<span class="muted">Consulta</span>')+'</td></tr>'
       ).join('')+'</tbody></table></div>':empty('🛒','Nenhuma compra registrada','Registre os pedidos realizados para acompanhar a evolução dos preços e a economia.',(state.canEdit?'<button class="btn primary" onclick="app.openPurchase()">+ Nova compra</button>':''));
       return pageHead('Compras',rows.length+' registro(s)','<button class="btn" onclick="app.exportCompras()">Exportar CSV</button>')+toolbar+table;
     }
@@ -1083,7 +1083,9 @@
         field('data','Data da compra',c.data||todayISO(),'date',{required:true})+
         selectField('fornecedorId','Fornecedor',c.fornecedorId||forns[0].id,forns.map(x=>({value:x.id,label:x.nome})),{required:true})+
         selectField('produtoId','Produto / serviço',c.produtoId||prods[0].id,prods.map(x=>({value:x.id,label:x.nome})),{required:true})+
-        field('quantidade','Quantidade',c.quantidade||1,'number',{required:true,attrs:'min="0" step="any" oninput="app.calcPurchaseTotal()"'})+
+        field('quantidade','Quantidade',String(c.quantidade||1).replace('.',','),'text',{required:true,attrs:'inputmode="decimal" oninput="app.calcPurchaseTotal()"'})+
+        selectField('unidade','Unidade de cálculo',c.unidade||'un',['un','kg','kg/un','m²'].map(u=>({value:u,label:u==='un'?'Quantidade (un)':u==='kg'?'Peso total (kg)':u==='kg/un'?'Quantidade x peso por item (kg)':'Metro quadrado (m²)'})),{required:true,attrs:'onchange="app.updatePurchaseUnit()"'})+
+        field('pesoUnitario','Peso de cada item (kg)',c.pesoUnitario?String(c.pesoUnitario).replace('.',','):'','text',{attrs:'inputmode="decimal" oninput="app.calcPurchaseTotal()"'})+
         field('precoUnitario','Preço unitário (R$)',c.precoUnitario||'','number',{required:true,attrs:'min="0" step="0.01" oninput="app.calcPurchaseTotal()"'})+
         field('frete','Frete (R$)',c.frete||0,'number',{attrs:'min="0" step="0.01" oninput="app.calcPurchaseTotal()"'})+
         field('pedido','Número do pedido',c.pedido||'')+
@@ -1457,14 +1459,26 @@
       openPurchase(id){
         if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
         const c=id?byId(state.data.compras,id):null;
-        openModal(id?'Editar compra':'Nova compra',purchaseForm(c),true);
+        openModal(id?'Editar compra':'Nova compra',purchaseForm(c),true); app.updatePurchaseUnit();
+      },
+      updatePurchaseUnit(){
+        const f=$('#modalForm'); if(!f) return;
+        const unit=f.querySelector('[name=unidade]').value;
+        const square=unit==='m²',weight=unit==='kg',weightPerItem=unit==='kg/un';
+        const qty=f.querySelector('[name=quantidade]'),price=f.querySelector('[name=precoUnitario]'),peso=f.querySelector('[name=pesoUnitario]');
+        qty.closest('.field').querySelector('label,span').textContent=square?'Área total (m²)':weight?'Peso total (kg)':'Quantidade';
+        price.closest('.field').querySelector('label,span').textContent=square?'Preço por m² (R$)':(weight||weightPerItem)?'Preço por kg (R$)':'Preço unitário (R$)';
+        if(peso){peso.closest('.field').style.display=weightPerItem?'':'none';peso.required=weightPerItem;}
+        app.calcPurchaseTotal();
       },
       calcPurchaseTotal(){
         const f=$('#modalForm'); if(!f) return;
+        const unitEl=f.querySelector('[name=unidade]'); const unit=unitEl?unitEl.value:'un';
         const q=parseNum(f.querySelector('[name=quantidade]').value);
+        const peso=unit==='kg/un'?parseNum(f.querySelector('[name=pesoUnitario]').value):1;
         const u=parseNum(f.querySelector('[name=precoUnitario]').value);
         const fr=parseNum(f.querySelector('[name=frete]').value);
-        const el=$('#purchaseTotalPreview'); if(el) el.innerHTML='Total calculado: <b>'+money(round2(q*u+fr))+'</b>';
+        const el=$('#purchaseTotalPreview'); if(el) el.innerHTML='Total calculado: <b>'+money(round2(q*peso*u+fr))+'</b>';
       },
       async submitPurchase(e){ e.preventDefault(); await saveAndRefresh('salvarCompra',formObj(e.target),'Compra registrada.'); },
 

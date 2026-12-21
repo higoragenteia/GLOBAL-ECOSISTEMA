@@ -24,7 +24,7 @@ const CFG = Object.freeze({
     CONFIGURACOES: ['Chave','Valor','Descrição'],
     USUARIOS: ['E-mail','Nome','Perfil','Status','Último acesso','Atualizado em','SenhaHash','SenhaSalt','Solicitado em','Aprovado por','Aprovado em'],
     SESSOES: ['TokenHash','Email','ExpiraEm','Revogada','CriadaEm'],
-    COMPRAS: ['ID compra','Data','ID fornecedor','ID produto','Quantidade','Preço unitário (R$)','Preço total (R$)','Frete (R$)','Responsável','Número do pedido','Número da nota fiscal','Situação da entrega','Observações','ID cotação','Atualizado em']
+    COMPRAS: ['ID compra','Data','ID fornecedor','ID produto','Quantidade','Preço unitário (R$)','Preço total (R$)','Frete (R$)','Responsável','Número do pedido','Número da nota fiscal','Situação da entrega','Observações','ID cotação','Atualizado em','Unidade','Peso unitário (kg)']
   },
   QUOTE_STATUS: ['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'],
   DELIVERY_STATUS: ['Pendente','Em trânsito','Entregue','Atrasada','Cancelada'],
@@ -731,6 +731,8 @@ function mapCompra_(o) {
     situacao: str_(o['Situação da entrega']) || 'Pendente',
     observacoes: str_(o['Observações']),
     cotacaoId: str_(o['ID cotação']),
+    unidade: str_(o['Unidade']) || 'un',
+    pesoUnitario: num_(o['Peso unitário (kg)']),
     atualizadoEm: dateTimeStr_(o['Atualizado em'])
   };
 }
@@ -1353,7 +1355,10 @@ function salvarCompra(payload) {
   const freight = num_(p.frete);
   if (!(qty > 0)) throw new Error('Quantidade deve ser maior que zero.');
   if (unit < 0 || freight < 0) throw new Error('Preço ou frete inválido.');
-  const total = round2_(qty * unit + freight);
+  const unidade = str_(p.unidade) || 'un';
+  const pesoUnitario = unidade === 'kg/un' ? num_(p.pesoUnitario) : 0;
+  if (unidade === 'kg/un' && !(pesoUnitario > 0)) throw new Error('Informe o peso de cada item (kg).');
+  const total = round2_(qty * (unidade === 'kg/un' ? pesoUnitario : 1) * unit + freight);
   const situacao = str_(p.situacao) || 'Pendente';
   if (CFG.DELIVERY_STATUS.indexOf(situacao) < 0) throw new Error('Situação de entrega inválida.');
   const all = objects_('COMPRAS').map(mapCompra_);
@@ -1376,6 +1381,8 @@ function salvarCompra(payload) {
     'Situação da entrega': situacao,
     'Observações': safeText_(p.observacoes, 4000),
     'ID cotação': safeText_(p.cotacaoId, 100),
+    'Unidade': unidade,
+    'Peso unitário (kg)': pesoUnitario,
     'Atualizado em': now_()
   };
   writeObject_('COMPRAS', row, 'ID compra', newId);
