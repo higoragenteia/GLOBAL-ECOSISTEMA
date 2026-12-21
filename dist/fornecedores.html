@@ -1080,7 +1080,7 @@
         field('data','Data da compra',c.data||todayISO(),'date',{required:true})+
         selectField('fornecedorId','Fornecedor',c.fornecedorId||forns[0].id,forns.map(x=>({value:x.id,label:x.nome})),{required:true})+
         selectField('produtoId','Produto / serviço',c.produtoId||prods[0].id,prods.map(x=>({value:x.id,label:x.nome})),{required:true})+
-        field('quantidade','Quantidade',c.quantidade||1,'number',{required:true,attrs:'min="0.0001" step="0.01" oninput="app.calcPurchaseTotal()"'})+
+        field('quantidade','Quantidade',c.quantidade||1,'number',{required:true,attrs:'min="0" step="any" oninput="app.calcPurchaseTotal()"'})+
         field('precoUnitario','Preço unitário (R$)',c.precoUnitario||'','number',{required:true,attrs:'min="0" step="0.01" oninput="app.calcPurchaseTotal()"'})+
         field('frete','Frete (R$)',c.frete||0,'number',{attrs:'min="0" step="0.01" oninput="app.calcPurchaseTotal()"'})+
         field('pedido','Número do pedido',c.pedido||'')+
