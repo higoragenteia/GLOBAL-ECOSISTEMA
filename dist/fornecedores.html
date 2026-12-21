@@ -1052,7 +1052,7 @@
       const p=byId(prods,prod)||prods[0];
       const quoteUnit=q.unidade||p.unidade||'un';
       const quoteUnits=[...new Set(['un','kg','kg/un','m²',quoteUnit,p.unidade].filter(Boolean))];
-      return '<form id="modalForm" onsubmit="app.submitQuote(event)"><input type="hidden" name="id" value="'+escAttr(q.id||'')+'">'+
+      return '<form id="modalForm" onsubmit="app.submitQuote(event)"><input type="hidden" name="id" value="'+escAttr(q.id||'')+'">'+(q.id?'<div class="note" style="margin-bottom:12px">ID da cotação: <b>'+esc(q.id)+'</b> — use este ID no campo “ID da cotação” ao lançar a compra.</div>':'')+
         '<div class="form-grid">'+
         selectField('produtoId','Produto / serviço',prod,prods.map(x=>({value:x.id,label:x.nome})),{required:true,full:true,attrs:'onchange="app.fillQuoteProduct(this.value)"'})+
         field('descricao','Descrição na cotação',q.descricao||(p.nome+(p.especificacao?' — '+p.especificacao:'')),'text',{full:true})+
