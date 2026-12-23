@@ -39,16 +39,16 @@
       color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30;
       border-right:1px solid rgba(255,255,255,.06);
     }
-    .brand{padding:24px 22px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .brand{padding:18px 22px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
     .brand .logo{font-weight:900;letter-spacing:-1.8px;font-size:29px;line-height:1}
     .brand .logo span{color:var(--gold)}
     .brand .sub{font-size:9px;letter-spacing:3.5px;color:#aebfce;margin-top:7px;text-transform:uppercase}
     .brand .sys{font-size:11px;color:#dce7ef;margin-top:12px;font-weight:600;line-height:1.3}
-    .nav{padding:14px 12px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+    .nav{padding:10px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden}
     .nav-item{
-      display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:10px;
+      display:flex;align-items:center;gap:11px;width:100%;padding:8px 12px;border:0;border-radius:10px;
       background:transparent;color:#c9d7e2;text-align:left;font-size:13px;font-weight:600;
-      transition:.16s ease;white-space:nowrap;
+      transition:.16s ease;white-space:normal;min-width:0;
     }
     .nav-item .ico{width:22px;text-align:center;font-size:15px;opacity:.95}
     .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
@@ -159,15 +159,17 @@
     .table.report-ranking{min-width:0;width:100%;table-layout:fixed}
     .table.compras-table{min-width:0;width:100%;table-layout:fixed}
     .compras-table th,.compras-table td{padding:10px 8px;white-space:normal;overflow-wrap:anywhere}
-    .compras-table th:nth-child(1),.compras-table td:nth-child(1){width:11%}
-    .compras-table th:nth-child(2),.compras-table td:nth-child(2){width:16%}
-    .compras-table th:nth-child(3),.compras-table td:nth-child(3){width:30%}
-    .compras-table th:nth-child(4),.compras-table td:nth-child(4){width:10%}
+    .compras-table th:nth-child(1),.compras-table td:nth-child(1){width:10%}
+    .compras-table th:nth-child(2),.compras-table td:nth-child(2){width:14%}
+    .compras-table th:nth-child(3),.compras-table td:nth-child(3){width:26%}
+    .compras-table th:nth-child(4),.compras-table td:nth-child(4){width:9%}
     .compras-table th:nth-child(5),.compras-table td:nth-child(5){width:12%}
-    .compras-table th:nth-child(6),.compras-table td:nth-child(6){width:8%}
+    .compras-table th:nth-child(6),.compras-table td:nth-child(6){width:7%}
     .compras-table th:nth-child(7),.compras-table td:nth-child(7){width:8%}
-    .compras-table th:nth-child(8),.compras-table td:nth-child(8){width:5%}
+    .compras-table th:nth-child(8),.compras-table td:nth-child(8){width:14%}
     .compras-table .product-cell .pc-body .main-cell{white-space:normal;overflow:visible;text-overflow:clip;max-width:none}
+    .compras-table td.actions{white-space:normal}
+    .compras-table td.actions .btn{margin:2px 0 2px 4px}
     .report-ranking th,.report-ranking td{padding:10px 8px;white-space:normal;overflow-wrap:anywhere}
     .report-ranking th:first-child,.report-ranking td:first-child{width:52%}
     .report-ranking th:nth-child(2),.report-ranking td:nth-child(2){width:18%}
@@ -933,7 +935,7 @@
       rows.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
       const toolbar='<div class="toolbar"><div class="grow"><input style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar compra, pedido, nota..." value="'+escAttr(f.compras)+'" onchange="app.setFilter(\'compras\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'comprasStatus\',this.value)"><option value="">Todas as situações</option>'+['Pendente','Em trânsito','Entregue','Atrasada','Cancelada'].map(x=>'<option '+(f.comprasStatus===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openPurchase()">+ Nova compra</button>':''):'')+'</div>';
       const table=rows.length?'<div class="table-wrap"><table class="table compras-table"><thead><tr><th>Data / ID</th><th>Fornecedor</th><th>Produto</th><th class="num">Qtd</th><th class="num">Total</th><th>Pedido / NF</th><th>Entrega</th><th class="actions">Ações</th></tr></thead><tbody>'+rows.map(x=>
-        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td>'+productCell(productsById.get(String(x.produtoId)),x.produtoId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+esc(x.pedido||'—')+'<div class="small">'+esc(x.notaFiscal||'')+'</div></td><td>'+badge(x.situacao)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openPurchase(\''+jsq(x.id)+'\')">Editar</button>':'<span class="muted">Consulta</span>')+'</td></tr>'
+        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td>'+productCell(productsById.get(String(x.produtoId)),x.produtoId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+esc(x.pedido||'—')+'<div class="small">'+esc(x.notaFiscal||'')+'</div></td><td>'+badge(x.situacao)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openPurchase(\''+jsq(x.id)+'\')">Editar</button>':'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deletePurchase(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
       ).join('')+'</tbody></table></div>':empty('🛒','Nenhuma compra registrada','Registre os pedidos realizados para acompanhar a evolução dos preços e a economia.',(state.canEdit?'<button class="btn primary" onclick="app.openPurchase()">+ Nova compra</button>':''));
       return pageHead('Compras',rows.length+' registro(s)','<button class="btn" onclick="app.exportCompras()">Exportar CSV</button>')+toolbar+table;
     }
@@ -1015,15 +1017,16 @@
       } else {
         if(!state.filters.inteligenciaProduto || !withOffers.some(x=>x.id===state.filters.inteligenciaProduto)) state.filters.inteligenciaProduto=withOffers[0].id;
         const pid=state.filters.inteligenciaProduto;
-        const offers=latestOffersForProduct(pid);
-        const best=offers.length?offers[0].total:0;
+        const offers=latestOffersForProduct(pid).slice().sort((a,b)=>(Number(a.precoUnitario)||0)-(Number(b.precoUnitario)||0));
+        const best=offers.length?(Number(offers[0].precoUnitario)||0):0;
         const rows=offers.map((o,i)=>{
-          const diff=best?((o.total-best)/best*100):0;
-          return '<tr'+(i===0?' style="background:#f2fbf6"':'')+'><td><b>'+(i+1)+'º</b></td><td><div class="main-cell">'+esc(fm[o.fornecedorId]||o.fornecedorId)+'</div><div class="small">'+esc(o.id)+' · '+esc(dateBR(o.data))+'</div></td><td class="num">'+money(o.precoUnitario)+'</td><td class="num" style="font-weight:900;'+(i===0?'color:var(--green)':'')+'">'+money(o.total)+'</td><td>'+(i===0?'<span class="badge ok">★ MAIS BARATO</span>':'<span class="muted">+'+number(diff)+'%</span>')+'</td><td>'+badge(o.status)+'</td></tr>';
+          const unit=Number(o.precoUnitario)||0;
+          const diff=best?((unit-best)/best*100):0;
+          return '<tr'+(i===0?' style="background:#f2fbf6"':'')+'><td><b>'+(i+1)+'º</b></td><td><div class="main-cell">'+esc(fm[o.fornecedorId]||o.fornecedorId)+'</div><div class="small">'+esc(o.id)+' · '+esc(dateBR(o.data))+'</div></td><td class="num">'+esc(number(o.quantidade))+' '+esc(o.unidade==='kg/un'?'un × '+number(o.pesoUnitario||0)+' kg':(o.unidade||''))+'</td><td class="num" style="font-weight:900;'+(i===0?'color:var(--green)':'')+'">'+money(o.precoUnitario)+'</td><td class="num">'+money(o.total)+'</td><td>'+(i===0?'<span class="badge ok">★ MAIS BARATO</span>':'<span class="muted">+'+number(diff)+'%</span>')+'</td><td>'+badge(o.status)+'</td></tr>';
         }).join('');
-        bloco1=panel('1 · Comparar fornecedor automaticamente','Última oferta de cada fornecedor para o produto, da mais barata para a mais cara',
+        bloco1=panel('1 · Comparar fornecedor automaticamente','Última oferta de cada fornecedor para o produto, ranking pelo preço unitário (a quantidade de cada cotação não muda a ordem)',
           '<div class="toolbar">'+intelProductSelect('inteligenciaProduto',withOffers,pid)+'</div>'+
-          (offers.length?'<div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Unitário</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
+          (offers.length?'<div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Qtd cotada</th><th class="num">Unitário</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
       }
 
       /* 2) histórico de preço por produto com gráfico */
@@ -1065,7 +1068,8 @@
 
       /* 3) gerar compra da cotação aprovada */
       const aprovadas=(state.data.cotacoes||[]).filter(q=>norm(q.status)==='aprovada').sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
-      const rows3=aprovadas.map(q=>'<tr><td><div class="main-cell">'+esc(q.id)+'</div><div class="small">'+esc(dateBR(q.data))+'</div></td><td>'+esc(pm[q.produtoId]||q.produtoId)+'</td><td>'+esc(fm[q.fornecedorId]||q.fornecedorId)+'</td><td class="num">'+esc(number(q.quantidade))+' '+esc(q.unidade||'')+'</td><td class="num" style="font-weight:900">'+money(q.precoTotal)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm green" onclick="app.gerarCompra(\''+jsq(q.id)+'\')">Gerar compra</button>':'<span class="muted">Consulta</span>')+'</td></tr>').join('');
+      const productsById=new Map(prods.map(p=>[String(p.id),p]));
+      const rows3=aprovadas.map(q=>'<tr><td><div class="main-cell">'+esc(q.id)+'</div><div class="small">'+esc(dateBR(q.data))+'</div></td><td>'+productCell(productsById.get(String(q.produtoId)),q.produtoId)+'</td><td>'+esc(fm[q.fornecedorId]||q.fornecedorId)+'</td><td class="num">'+esc(number(q.quantidade))+' '+esc(q.unidade||'')+'</td><td class="num" style="font-weight:900">'+money(q.precoTotal)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm green" onclick="app.gerarCompra(\''+jsq(q.id)+'\')">Gerar compra</button>':'<span class="muted">Consulta</span>')+'</td></tr>').join('');
       const bloco3=panel('3 · Gerar compra da cotação aprovada','1 clique abre a compra já preenchida — fornecedor, produto, quantidade e preços da cotação, sem redigitar',
         aprovadas.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Cotação</th><th>Produto</th><th>Fornecedor</th><th class="num">Qtd</th><th class="num">Total</th><th class="actions">Ação</th></tr></thead><tbody>'+rows3+'</tbody></table></div>'
         :empty('✅','Nenhuma cotação aprovada','Quando uma cotação estiver com status Aprovada, ela aparece aqui para gerar a compra.',''));
@@ -1504,6 +1508,20 @@
           const r=await api('excluirCotacao',id);
           if(!r||!r.ok) throw new Error((r&&r.error)||'Falha ao excluir.');
           toast(r.message||'Cotação excluída.','success');
+          closeModal();
+          await loadData(false); render();
+        }catch(e){ toast(e.message,'error'); }
+        finally{ setBusy(false); }
+      },
+      async deletePurchase(id){
+        if(!state.isAdmin) return toast('Apenas administradores podem excluir compras.','error');
+        const c=byId(state.data.compras,id); if(!c) return;
+        if(!confirm('Excluir a compra '+c.id+'?\\n\\nA linha será removida da aba COMPRAS. Esta ação não pode ser desfeita pela interface.')) return;
+        setBusy(true);
+        try{
+          const r=await api('excluirCompra',id);
+          if(!r||!r.ok) throw new Error((r&&r.error)||'Falha ao excluir.');
+          toast(r.message||'Compra excluída.','success');
           closeModal();
           await loadData(false); render();
         }catch(e){ toast(e.message,'error'); }

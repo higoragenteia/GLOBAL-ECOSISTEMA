@@ -374,6 +374,7 @@ function apiCall(fn, args, token, painelToken) {
     excluirCotacao: excluirCotacao,
     alterarPreco: alterarPreco,
     salvarCompra: salvarCompra,
+    excluirCompra: excluirCompra,
     salvarConfiguracao: salvarConfiguracao,
     criarBackup: criarBackup,
     selfTest: selfTest,
@@ -1337,6 +1338,21 @@ function excluirCotacao(id) {
     ok: true,
     id: id,
     message: 'Cotação excluída da planilha. O histórico de preços foi preservado.'
+  };
+}
+
+function excluirCompra(id) {
+  const user = requireRole_(['ADMIN']);
+  const purchase = objects_('COMPRAS').find(x => str_(x['ID compra']) === str_(id));
+  if (!purchase) throw new Error('Compra não encontrada.');
+  const before = mapCompra_(purchase);
+  const removed = deleteRowById_('COMPRAS', 'ID compra', id);
+  if (!removed) throw new Error('Não foi possível localizar a linha da compra.');
+  logAction_(user, 'Excluir compra', 'COMPRAS', id, before, {});
+  return {
+    ok: true,
+    id: id,
+    message: 'Compra excluída.'
   };
 }
 
