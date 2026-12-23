@@ -137,6 +137,8 @@
     .btn.primary:hover{background:var(--navy2)}
     .btn.gold{background:var(--gold);border-color:var(--gold);color:#2a210d}
     .btn.gold:hover{background:var(--gold2)}
+    .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+    .btn.green:hover{background:#177a4c}
     .btn.danger{background:var(--red-bg);border-color:#f4c7c2;color:var(--red)}
     .btn.ghost{background:transparent}
     .btn.sm{padding:6px 9px;font-size:11px;border-radius:8px}
@@ -428,6 +430,8 @@
         <button class="nav-item" data-view="atividades" onclick="app.setView('atividades')"><span class="ico">🕘</span> Histórico de Atividades</button>
         <button class="nav-item" data-view="relatorios" onclick="app.setView('relatorios')"><span class="ico">📊</span> Relatórios</button>
         <button class="nav-item" id="navConfig" data-view="configuracoes" onclick="app.setView('configuracoes')"><span class="ico">⚙</span> Configurações</button>
+        <div class="nav-sep"></div>
+        <button class="nav-item" data-view="inteligencia" onclick="app.setView('inteligencia')"><span class="ico">★</span> Inteligência de Compras <span class="badge ok" style="margin-left:auto">NOVO</span></button>
       </nav>
       <div class="sidebar-foot">
         <b id="sideUser">—</b>
@@ -487,7 +491,8 @@
       atividades: ['Histórico de Atividades','Auditoria das alterações do sistema'],
       relatorios: ['Relatórios','Indicadores por período, fornecedor, categoria e produto'],
       usuarios: ['Gestão de Usuários','Aprovação de cadastros, permissões e bloqueios'],
-      configuracoes: ['Configurações','Parâmetros do sistema e backup']
+      configuracoes: ['Configurações','Parâmetros do sistema e backup'],
+      inteligencia: ['★ Inteligência de Compras','Comparação automática, histórico com gráfico, gerar compra e economia']
     };
 
     const state = {
@@ -500,7 +505,8 @@
         precosProduto:'', precosFornecedor:'',
         compras:'', comprasStatus:'',
         atividades:'', atividadesTabela:'',
-        comparacaoProduto:'', comparacaoSort:'total'
+        comparacaoProduto:'', comparacaoSort:'total',
+        inteligenciaProduto:'', inteligenciaHistoricoProduto:''
       },
       report:null, reportLoading:false, reportError:'',
       reportFilters:{inicio:'', fim:'', fornecedorId:'', categoria:''},
@@ -740,7 +746,7 @@
         visao:renderVisao, fornecedores:renderFornecedores, produtos:renderProdutos,
         cotacoes:renderCotacoes, comparacao:renderComparacao, precos:renderPrecos,
         compras:renderCompras, atividades:renderAtividades, relatorios:renderRelatorios,
-        usuarios:renderUsuarios, configuracoes:renderConfiguracoes
+        usuarios:renderUsuarios, configuracoes:renderConfiguracoes, inteligencia:renderInteligencia
       })[state.view] || renderVisao;
       $('#content').innerHTML = fn();
     }
@@ -990,6 +996,108 @@
         panel('Bloqueados e recusados','Reative ou exclua definitivamente.',otherTable);
     }
 
+
+    /* ------------------------------ inteligência de compras (menu novo) ------------------------------ */
+    function intelProductSelect(key,products,selected){
+      return '<select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px;min-width:260px" onchange="app.setFilter(\''+key+'\',this.value)">'+products.map(x=>'<option value="'+escAttr(x.id)+'" '+(x.id===selected?'selected':'')+'>'+esc(x.nome)+'</option>').join('')+'</select>';
+    }
+    function renderInteligencia(){
+      const prods=state.data.produtos||[]; const forns=state.data.fornecedores||[];
+      const fm={}; forns.forEach(x=>fm[x.id]=x.nome);
+      const pm={}; prods.forEach(x=>pm[x.id]=x.nome);
+      const withOffers=prods.filter(x=>(state.data.cotacoes||[]).some(q=>q.produtoId===x.id));
+      const head=pageHead('★ Inteligência de Compras','Funções novas em menu próprio — as outras abas continuam como estão','');
+
+      /* 1) comparar fornecedor automaticamente */
+      let bloco1;
+      if(!withOffers.length){
+        bloco1=panel('1 · Comparar fornecedor automaticamente','Ranking por produto, com o mais barato destacado',empty('⚖','Nenhuma cotação registrada','Registre cotações de um mesmo produto com fornecedores diferentes.',state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''));
+      } else {
+        if(!state.filters.inteligenciaProduto || !withOffers.some(x=>x.id===state.filters.inteligenciaProduto)) state.filters.inteligenciaProduto=withOffers[0].id;
+        const pid=state.filters.inteligenciaProduto;
+        const offers=latestOffersForProduct(pid);
+        const best=offers.length?offers[0].total:0;
+        const rows=offers.map((o,i)=>{
+          const diff=best?((o.total-best)/best*100):0;
+          return '<tr'+(i===0?' style="background:#f2fbf6"':'')+'><td><b>'+(i+1)+'º</b></td><td><div class="main-cell">'+esc(fm[o.fornecedorId]||o.fornecedorId)+'</div><div class="small">'+esc(o.id)+' · '+esc(dateBR(o.data))+'</div></td><td class="num">'+money(o.precoUnitario)+'</td><td class="num" style="font-weight:900;'+(i===0?'color:var(--green)':'')+'">'+money(o.total)+'</td><td>'+(i===0?'<span class="badge ok">★ MAIS BARATO</span>':'<span class="muted">+'+number(diff)+'%</span>')+'</td><td>'+badge(o.status)+'</td></tr>';
+        }).join('');
+        bloco1=panel('1 · Comparar fornecedor automaticamente','Última oferta de cada fornecedor para o produto, da mais barata para a mais cara',
+          '<div class="toolbar">'+intelProductSelect('inteligenciaProduto',withOffers,pid)+'</div>'+
+          (offers.length?'<div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Unitário</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
+      }
+
+      /* 2) histórico de preço por produto com gráfico */
+      let bloco2;
+      const withHistory=prods.filter(x=>(state.data.historicoPrecos||[]).some(h=>h.produtoId===x.id)||(state.data.cotacoes||[]).some(q=>q.produtoId===x.id));
+      if(!withHistory.length){
+        bloco2=panel('2 · Histórico de preço por produto','Gráfico com a evolução do preço nas cotações',empty('📈','Sem histórico ainda','O gráfico aparece quando houver cotações registradas.',''));
+      } else {
+        if(!state.filters.inteligenciaHistoricoProduto || !withHistory.some(x=>x.id===state.filters.inteligenciaHistoricoProduto)) state.filters.inteligenciaHistoricoProduto=withHistory[0].id;
+        const pid=state.filters.inteligenciaHistoricoProduto;
+        let points=(state.data.historicoPrecos||[]).filter(h=>h.produtoId===pid).map(h=>({data:String(h.dataHora||'').slice(0,10),preco:Number(h.precoNovo)||0})).filter(x=>x.preco>0);
+        if(points.length<2) points=(state.data.cotacoes||[]).filter(q=>q.produtoId===pid&&norm(q.status)!=='cancelada').map(q=>({data:String(q.data||'').slice(0,10),preco:Number(q.precoUnitario)||0})).filter(x=>x.preco>0);
+        points.sort((a,b)=>a.data.localeCompare(b.data));
+        const precos=points.map(x=>x.preco);
+        const menor=precos.length?Math.min(...precos):0, maior=precos.length?Math.max(...precos):0;
+        const media=precos.length?precos.reduce((a,b)=>a+b,0)/precos.length:0;
+        const ultimo=precos.length?precos[precos.length-1]:0, primeiro=precos.length?precos[0]:0;
+        const variacao=primeiro?((ultimo-primeiro)/primeiro*100):0;
+        let chart='<p class="muted">Preço registrado: <b>'+money(ultimo)+'</b> — registre mais cotações deste produto para formar o gráfico.</p>';
+        if(points.length>=2){
+          const W=720,H=220,pad=36, min=menor===maior?menor*0.9:menor, max=menor===maior?maior*1.1:maior;
+          const X=i=>pad+i*(W-2*pad)/(points.length-1), Y=v=>H-pad-((v-min)/(max-min))*(H-2*pad);
+          const line=points.map((x,i)=>X(i).toFixed(1)+','+Y(x.preco).toFixed(1)).join(' ');
+          chart='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:760px;height:auto" role="img" aria-label="Gráfico de histórico de preço">'
+            +'<polyline points="'+line+'" fill="none" stroke="#12324d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+            +points.map((x,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.preco).toFixed(1)+'" r="5" fill="#c8a24a" stroke="#12324d" stroke-width="2"><title>'+esc(dateBR(x.data))+' — '+esc(money(x.preco))+'</title></circle>'
+              +'<text x="'+X(i).toFixed(1)+'" y="'+(Y(x.preco)-12).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#0b2239">'+esc(money(x.preco))+'</text>'
+              +'<text x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5b7080">'+esc(dateBR(x.data).slice(0,5))+'</text>').join('')
+            +'</svg>';
+        }
+        bloco2=panel('2 · Histórico de preço por produto','Evolução do preço unitário ao longo das cotações',
+          '<div class="toolbar">'+intelProductSelect('inteligenciaHistoricoProduto',withHistory,pid)+'</div>'
+          +'<div class="grid three" style="margin-bottom:14px">'
+          +'<section class="stat"><div class="label">Menor preço</div><div class="value" style="color:var(--green)">'+money(menor)+'</div><div class="hint">'+points.length+' registro(s)</div></section>'
+          +'<section class="stat"><div class="label">Preço médio</div><div class="value">'+money(media)+'</div><div class="hint">média dos registros</div></section>'
+          +'<section class="stat"><div class="label">Último preço</div><div class="value">'+money(ultimo)+'</div><div class="hint">'+(variacao>0?'▲ +':variacao<0?'▼ ':'')+number(variacao)+'% desde o primeiro registro</div></section></div>'
+          +chart);
+      }
+
+      /* 3) gerar compra da cotação aprovada */
+      const aprovadas=(state.data.cotacoes||[]).filter(q=>norm(q.status)==='aprovada').sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+      const rows3=aprovadas.map(q=>'<tr><td><div class="main-cell">'+esc(q.id)+'</div><div class="small">'+esc(dateBR(q.data))+'</div></td><td>'+esc(pm[q.produtoId]||q.produtoId)+'</td><td>'+esc(fm[q.fornecedorId]||q.fornecedorId)+'</td><td class="num">'+esc(number(q.quantidade))+' '+esc(q.unidade||'')+'</td><td class="num" style="font-weight:900">'+money(q.precoTotal)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm green" onclick="app.gerarCompra(\''+jsq(q.id)+'\')">Gerar compra</button>':'<span class="muted">Consulta</span>')+'</td></tr>').join('');
+      const bloco3=panel('3 · Gerar compra da cotação aprovada','1 clique abre a compra já preenchida — fornecedor, produto, quantidade e preços da cotação, sem redigitar',
+        aprovadas.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Cotação</th><th>Produto</th><th>Fornecedor</th><th class="num">Qtd</th><th class="num">Total</th><th class="actions">Ação</th></tr></thead><tbody>'+rows3+'</tbody></table></div>'
+        :empty('✅','Nenhuma cotação aprovada','Quando uma cotação estiver com status Aprovada, ela aparece aqui para gerar a compra.',''));
+
+      /* 4) relatório de economia: mais barato vs média */
+      let economiaTotal=0, baseTotal=0; const porMes={};
+      aprovadas.forEach(q=>{
+        const offers=latestOffersForProduct(q.produtoId);
+        if(offers.length<2) return;
+        const unidades=offers.map(o=>o.quantidade?(o.total/o.quantidade):0).filter(v=>v>0);
+        if(unidades.length<2) return;
+        const mediaUnit=unidades.reduce((a,b)=>a+b,0)/unidades.length;
+        const qtd=Number(q.quantidade)||0;
+        const economia=round2((mediaUnit*qtd)-(Number(q.precoTotal)||0));
+        economiaTotal=round2(economiaTotal+economia); baseTotal=round2(baseTotal+mediaUnit*qtd);
+        const mes=String(q.data||'').slice(0,7);
+        if(mes) porMes[mes]=round2((porMes[mes]||0)+economia);
+      });
+      const pctEconomia=baseTotal?(economiaTotal/baseTotal*100):0;
+      const meses=Object.keys(porMes).sort().slice(-6);
+      const maxMes=Math.max(1,...meses.map(m=>Math.abs(porMes[m])));
+      const barras=meses.length?'<div class="mini-chart">'+meses.map(m=>'<div class="col"><div class="val">'+esc(short(money(porMes[m]),12))+'</div><div class="bar" style="height:'+Math.max(4,(Math.abs(porMes[m])/maxMes)*78)+'px" title="'+esc(m)+': '+esc(money(porMes[m]))+'"></div><div class="lbl">'+esc(m.slice(5,7))+'/'+esc(m.slice(2,4))+'</div></div>').join('')+'</div>':'<p class="muted">Sem dados ainda — aprove cotações de produtos com mais de um fornecedor cotado.</p>';
+      const bloco4=panel('4 · Relatório de economia','Quanto as cotações aprovadas economizaram em relação ao preço médio cotado do mesmo produto',
+        '<div class="grid three" style="margin-bottom:14px">'
+        +'<section class="stat"><div class="label">Economia total</div><div class="value" style="color:var(--green)">'+money(economiaTotal)+'</div><div class="hint">vs. preço médio cotado</div></section>'
+        +'<section class="stat"><div class="label">Cotações aprovadas</div><div class="value">'+aprovadas.length+'</div><div class="hint">consideradas no cálculo</div></section>'
+        +'<section class="stat"><div class="label">Economia média</div><div class="value">'+number(pctEconomia)+'%</div><div class="hint">sobre o valor médio cotado</div></section></div>'
+        +barras);
+
+      return head+bloco1+bloco2+bloco3+bloco4;
+    }
+
     /* ------------------------------ configurações ------------------------------ */
     function renderConfiguracoes(){
       if(!state.isAdmin) return pageHead('Configurações','Acesso restrito','')+empty('🔒','Apenas administradores','Seu perfil não permite alterar parâmetros do sistema.','');
@@ -1198,6 +1306,13 @@
       setFilter(key,value){ state.filters[key]=value; render(); },
       setComparison(value){ state.filters.comparacaoProduto=value; render(); },
       setComparisonSort(value){ state.filters.comparacaoSort=value; render(); },
+      gerarCompra(id){
+        if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
+        const q=byId(state.data.cotacoes,id); if(!q) return;
+        const desconto=Math.min(Math.max(Number(q.desconto)||0,0),100);
+        const compra={data:todayISO(),fornecedorId:q.fornecedorId,produtoId:q.produtoId,quantidade:q.quantidade,unidade:q.unidade||'un',pesoUnitario:q.pesoUnitario||'',precoUnitario:round2((Number(q.precoUnitario)||0)*(1-desconto/100)),frete:q.frete||0,situacao:'Pendente',cotacaoId:q.id,observacoes:'Gerada a partir da cotação '+q.id+(desconto?' (desconto de '+number(desconto)+'% já aplicado no preço unitário)':'')};
+        openModal('Gerar compra — '+q.id,purchaseForm(compra),true); app.updatePurchaseUnit();
+      },
       setReportFilter(key,value){ state.reportFilters[key]=value; state.report=null; state.reportError=''; },
       openModal, closeModal,
 
