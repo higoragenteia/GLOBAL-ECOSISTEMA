@@ -1452,7 +1452,21 @@ function registrarOportunidade(payload) {
   if (!link || !urlValid_(link)) throw new Error('Informe o link verificável da loja/produto.');
   const chave = [product.id, normChave_(loja), round2_(precoAchado).toFixed(2), normChave_(link)].join('|');
   const existente = oportunidades_().find(x => x.chave === chave);
-  if (existente) return { ok: true, duplicada: true, item: existente };
+  if (existente) {
+    if (normChave_(existente.status) === 'pendente') {
+      const obj = objects_('OPORTUNIDADES').find(x => str_(x['ID oportunidade']) === existente.id);
+      if (obj) {
+        const telNovo = safeText_(p.telefone || p.whatsapp, 100);
+        if (telNovo) obj['Telefone / WhatsApp'] = telNovo;
+        if (safeText_(p.contato, 200)) obj['Contato'] = safeText_(p.contato, 200);
+        if (safeText_(p.email, 200)) obj['E-mail'] = safeText_(p.email, 200);
+        obj['Atualizado em'] = now_();
+        writeObject_('OPORTUNIDADES', obj, 'ID oportunidade', existente.id);
+        return { ok: true, duplicada: true, item: mapOportunidade_(obj) };
+      }
+    }
+    return { ok: true, duplicada: true, item: existente };
+  }
   const id = nextId_('OPORTUNIDADES', 'OPO-', 3);
   const row = {
     'ID oportunidade': id, 'Status': 'Pendente', 'ID produto': product.id,

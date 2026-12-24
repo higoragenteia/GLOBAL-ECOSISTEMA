@@ -1580,8 +1580,8 @@
     /* ------------------------------ oportunidade de fornecedores ------------------------------ */
     function whatsappLink(o){
       let tel=String(o.telefone||'').replace(/\D/g,'');
-      if(tel.length===11&&tel[2]==='9') tel='55'+tel;
-      if(!(tel.length===13&&tel[4]==='9')) return '';
+      if(tel.length===10||tel.length===11) tel='55'+tel;
+      if(!(tel.length===12||(tel.length===13&&tel[4]==='9'))) return '';
       const msg='Olá, '+o.loja+'! Vi o produto '+o.produto+' por '+money(o.precoAchado)+' e tenho interesse. Pode me passar mais informações sobre disponibilidade e entrega?';
       return 'https://wa.me/'+tel+'?text='+encodeURIComponent(msg);
     }
