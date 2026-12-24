@@ -411,9 +411,10 @@
     }
     /* ---- Visão Geral Prévia A aprovada (24/12/2026): SOMENTE esta tela (.visaoA) ---- */
     .visaoA{max-width:100%;min-width:0}
+    .visaoA .panel{border-radius:18px;padding:20px;display:flex;flex-direction:column;height:100%;box-sizing:border-box}
     .visaoA .panel h3{font-size:17px;letter-spacing:-.3px}
-    .visaoA .panel .panel-sub{font-size:12px;margin-bottom:16px}
-    .visaoA-atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+    .visaoA .panel .panel-sub{font-size:12px;margin-bottom:14px}
+    .visaoA-atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
     .visaoA-atalho{border:0;border-radius:14px;padding:16px 14px;color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(11,34,57,.18);transition:transform .15s ease,box-shadow .15s ease;font-family:inherit;min-width:0}
     .visaoA-atalho:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(11,34,57,.24)}
     .visaoA-atalho:active{transform:translateY(0) scale(.99)}
@@ -430,9 +431,10 @@
     .visaoA-card .numero{font-size:38px;font-weight:950;letter-spacing:-1.5px;color:var(--navy);line-height:1.05}
     .visaoA-card .dica{font-size:12px;color:var(--muted);margin-top:8px}
     .visaoA-card .abrir{float:right;margin-top:10px;color:#fff;font-size:13px;font-weight:900;padding:7px 16px;border-radius:999px}
-    .visaoA-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
-    .visaoA-funil{display:flex;align-items:stretch;gap:6px}
-    .visaoA-etapa{flex:1 1 0;min-width:0;border:0;border-radius:14px;color:#fff;padding:18px 8px 14px;cursor:pointer;font-family:inherit;text-align:center;transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 10px 22px rgba(11,34,57,.16)}
+    .visaoA-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:stretch}
+    .visaoA-grid:last-child{margin-bottom:0}
+    .visaoA-funil{display:flex;align-items:stretch;gap:6px;flex:1}
+    .visaoA-etapa{flex:1 1 0;min-width:0;border:0;border-radius:14px;color:#fff;padding:18px 8px 14px;cursor:pointer;font-family:inherit;text-align:center;display:flex;flex-direction:column;justify-content:center;transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 10px 22px rgba(11,34,57,.16)}
     .visaoA-etapa:hover{transform:translateY(-3px)}
     .visaoA-etapa .n{font-size:36px;font-weight:950;line-height:1}
     .visaoA-etapa .l{font-size:13px;font-weight:800;margin-top:8px;line-height:1.25}
@@ -447,9 +449,10 @@
     .visaoA-eco-linha .preco{font-weight:950;color:var(--navy);white-space:nowrap}
     .visaoA-track{height:13px;border-radius:99px;background:#e8eef4;overflow:hidden}
     .visaoA-fill{height:100%;border-radius:99px;min-width:4px}
-    .visaoA-eco-btn{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;background:#dcfce7;color:#15803d;font-size:15px;font-weight:950;padding:13px;cursor:pointer;font-family:inherit}
+    .visaoA-eco-btn{display:block;width:100%;margin-top:auto;border:0;border-radius:12px;background:#dcfce7;color:#15803d;font-size:15px;font-weight:950;padding:13px;cursor:pointer;font-family:inherit}
     .visaoA-eco-btn:hover{background:#bbf7d0}
-    .visaoA-cat{display:block;width:100%;background:none;border:0;padding:7px 0;cursor:pointer;font-family:inherit;text-align:left}
+    .visaoA-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;flex:1;align-content:space-between}
+    .visaoA-cat{display:block;width:100%;background:none;border:0;padding:7px 0;cursor:pointer;font-family:inherit;text-align:left;min-width:0}
     .visaoA-cat .cab{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
     .visaoA-cat .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--text)}
     .visaoA-cat .qtd{font-weight:950;color:var(--navy)}
@@ -461,11 +464,8 @@
     .visaoA-evento b{display:block;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .visaoA-evento span{display:block;font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .visaoA-evento:hover b{color:var(--blue)}
-    .visaoA-hist{display:block;width:100%;margin-top:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#16324f,#0b2239);color:#fff;font-size:14px;font-weight:900;padding:13px;cursor:pointer;font-family:inherit}
+    .visaoA-hist{display:block;width:100%;margin-top:auto;border:0;border-radius:12px;background:linear-gradient(135deg,#16324f,#0b2239);color:#fff;font-size:14px;font-weight:900;padding:13px;cursor:pointer;font-family:inherit}
     .visaoA-hist:hover{filter:brightness(1.15)}
-    .visaoA-como{background:linear-gradient(120deg,#0a2036,#123b59);color:#fff;border-radius:18px;padding:20px 24px;box-shadow:0 18px 44px rgba(11,34,57,.25)}
-    .visaoA-como h3{margin:0 0 6px;font-size:19px}
-    .visaoA-como p{margin:0;color:#c6d7e4;font-size:13px;line-height:1.55}
     @media (max-width:1150px){
       .visaoA-atalhos,.visaoA-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
       .visaoA-grid{grid-template-columns:minmax(0,1fr)}
@@ -477,6 +477,7 @@
       .visaoA-funil{flex-wrap:wrap}
       .visaoA-etapa{flex:1 1 42%}
       .visaoA-seta{display:none}
+      .visaoA-cats{grid-template-columns:minmax(0,1fr)}
     }
 
     /* ---- Modelo 7 Zebra Forte Alto Contraste 3D: SOMENTE tela Fornecedores (.forn7) ---- */
@@ -1128,7 +1129,7 @@
             return '<div class="visaoA-eco-linha"><div class="cab"><span class="quem">'+esc(fm[o.fornecedorId]||o.fornecedorId)+(i===0?' (melhor)':'')+'</span><span class="preco">'+money(u)+'</span></div>'
               +'<div class="visaoA-track"><div class="visaoA-fill" style="width:'+Math.max(4,(u/maxU)*100)+'%;background:'+cores[Math.min(i,cores.length-1)]+'"></div></div></div>';
           }).join('')
-          +'<button type="button" class="visaoA-eco-btn" onclick="app.visaoComparar(\''+jsq(melhor.produto.id)+'\')">Economiza '+money(maxU-minU)+unid+' &nbsp;›</button>';
+          +'<div style="margin-top:auto;padding-top:16px"><button type="button" class="visaoA-eco-btn" onclick="app.visaoComparar(\''+jsq(melhor.produto.id)+'\')">Economiza '+money(maxU-minU)+unid+' &nbsp;›</button></div>';
       } else {
         ecoHtml=empty('⚖','Sem comparação ainda','Cadastre cotações de um mesmo produto com fornecedores diferentes para ver a economia aqui.',(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''));
       }
@@ -1137,11 +1138,11 @@
       const cats=Object.entries(d.fornecedoresPorCategoria||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
       const maxCat=Math.max(1,...cats.map(c=>Number(c[1])||0));
       const coresCat=['#2563eb','#ea580c','#0d9488','#7c3aed','#d97706','#dc2626','#64748b','#16a34a'];
-      const catHtml=cats.length?cats.map(([name,count],i)=>
+      const catHtml=cats.length?'<div class="visaoA-cats">'+cats.map(([name,count],i)=>
         '<button type="button" class="visaoA-cat" onclick="app.visaoFornecedores(\''+jsq(name)+'\')" title="Filtrar fornecedores: '+escAttr(name)+'">'
         +'<span class="cab"><span class="nome">'+esc(name)+'</span><span class="qtd">'+esc(count)+' ›</span></span>'
         +'<span class="visaoA-track" style="display:block"><span class="visaoA-fill" style="display:block;width:'+Math.max(3,(Number(count)/maxCat)*100)+'%;background:'+coresCat[i%coresCat.length]+'"></span></span></button>'
-      ).join(''):'<div class="empty" style="padding:25px"><p>Nenhuma categoria cadastrada.</p></div>';
+      ).join('')+'</div>':'<div class="empty" style="padding:25px"><p>Nenhuma categoria cadastrada.</p></div>';
       const categorias=panel('Fornecedores por categoria','Clique numa barra para filtrar os fornecedores',catHtml);
       /* últimas alterações em linha do tempo */
       const events=(d.ultimasAlteracoes||[]).slice(0,5);
@@ -1153,12 +1154,11 @@
         +'<span>'+esc(e.usuario)+' · '+esc(dateTimeBR(e.dataHora))+'</span></span></button>'
       ).join('')+'</div>':'<p class="muted">Nenhuma alteração registrada.</p>';
       const tempo=panel('Últimas alterações','Linha do tempo · clique e abra',
-        tempoHtml+'<button type="button" class="visaoA-hist" onclick="app.setView(\'atividades\')">Ver histórico completo →</button>');
-      const como='<section class="visaoA-como"><h3>Como funciona agora</h3><p>Card, etapa do funil, barra e economia são clicáveis: o clique já abre a tela certa, com o filtro aplicado.</p></section>';
+        tempoHtml+'<div style="margin-top:auto;padding-top:14px"><button type="button" class="visaoA-hist" onclick="app.setView(\'atividades\')">Ver histórico completo →</button></div>');
       return '<div class="visaoA">'+atalhos+cards
         +'<div class="visaoA-grid">'+funil+economia+'</div>'
         +'<div class="visaoA-grid">'+categorias+tempo+'</div>'
-        +como+'</div>';
+        +'</div>';
     }
 
     /* ------------------------------ fornecedores ------------------------------ */
