@@ -251,13 +251,6 @@
     .mini-chart .bar{width:100%;max-width:42px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--navy3),var(--navy));min-height:4px}
     .mini-chart .lbl{font-size:9px;color:var(--muted);white-space:nowrap}
     .mini-chart .val{font-size:9px;color:var(--navy);font-weight:800}
-    .compare-bars{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-    .compare-bar{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center}
-    .compare-bar .track{height:12px;background:#edf3f7;border-radius:99px;overflow:hidden}
-    .compare-bar .fill{height:100%;background:linear-gradient(90deg,#8ca9bd,var(--navy));border-radius:99px}
-    .compare-bar.best .fill{background:linear-gradient(90deg,#53b98a,var(--green))}
-    .compare-bar .who{font-size:11px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .compare-bar .amount{font-size:11px;font-weight:900;color:var(--navy);white-space:nowrap}
     .note{background:var(--blue-bg);border:1px solid #cfe0f3;color:#2d4f72;border-radius:11px;padding:10px 12px;font-size:11px;line-height:1.5}
     .modal{position:fixed;inset:0;background:rgba(6,20,33,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
     .modal-card{background:#fff;border-radius:18px;width:min(900px,100%);box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .18s ease}
@@ -283,7 +276,6 @@
     .kpi-inline{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
     .kpi-inline span{font-size:11px;color:var(--muted)}
     .kpi-inline b{color:var(--navy)}
-    .sort-select{min-width:150px}
     .mobile-only{display:none}
     .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25}
     .muted{color:var(--muted)}
@@ -460,7 +452,9 @@
       input,select,textarea,.auth-field input{font-size:16px!important}
     }
     /* ---- Relatórios (prévias aprovadas 24/12/2026): quadradinhos clean ---- */
-    .relat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:100%}
+    .relat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;max-width:100%}
+    .relat-card{grid-column:span 2}
+    .relat-card:nth-child(4),.relat-card:nth-child(5){grid-column:span 3}
     .relat-card{text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;cursor:pointer;font-family:inherit;min-width:0;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease}
     .relat-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(11,34,57,.16)}
     .relat-card .icone{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:27px;font-weight:950;margin-bottom:14px}
@@ -524,8 +518,8 @@
     .desc-compras-total .valor{font-size:20px;white-space:nowrap}
     @media (max-width:560px){.desc-compra{grid-template-columns:48px minmax(0,1fr);padding:12px}.desc-compra .thumb{width:48px;height:48px;flex-basis:48px}.desc-compra .lado{grid-column:2;text-align:left;display:flex;gap:10px;align-items:baseline}}
     @media (max-width:560px){.desc-forn{grid-template-columns:40px minmax(0,1fr);padding:14px}.desc-rank{width:36px;height:36px}.desc-forn .lado{grid-column:2;text-align:left}.desc-forn .valor{font-size:18px}}
-    @media (max-width:900px){.relat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media (max-width:560px){.relat-grid{grid-template-columns:minmax(0,1fr)}}
+    @media (max-width:900px){.relat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.relat-card,.relat-card:nth-child(4){grid-column:span 1}.relat-card:nth-child(5){grid-column:span 2}}
+    @media (max-width:560px){.relat-grid{grid-template-columns:minmax(0,1fr)}.relat-card,.relat-card:nth-child(4),.relat-card:nth-child(5){grid-column:span 1}}
     /* ---- Oportunidade de Fornecedores (prévia aprovada 24/12/2026) ---- */
     .nav-badge{margin-left:auto;background:#dc2626;color:#fff;font-size:11px;font-weight:950;min-width:22px;height:22px;border-radius:999px;display:inline-grid;place-items:center;padding:0 6px}
     .opo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:100%}
@@ -917,7 +911,7 @@
       compras: ['Compras','Pedidos realizados, notas fiscais e entregas'],
       atividades: ['Histórico de Atividades','Auditoria das alterações do sistema'],
       oportunidades: ['Oportunidade de Fornecedores','Preços menores achados na pesquisa, aguardando sua aprovação'],
-      relatorios: ['Relatórios','Escolha um relatório: comparar, histórico, gerar compra, economia, indicadores e pedir desconto'],
+      relatorios: ['Relatórios','Escolha um relatório: comparar, histórico, economia, indicadores e pedir desconto'],
       usuarios: ['Gestão de Usuários','Aprovação de cadastros, permissões e bloqueios'],
       configuracoes: ['Configurações','Parâmetros do sistema e backup']
     };
@@ -932,7 +926,6 @@
         precosProduto:'', precosFornecedor:'',
         compras:'', comprasStatus:'',
         atividades:'', atividadesTabela:'',
-        comparacaoProduto:'', comparacaoSort:'total',
         inteligenciaProduto:'', inteligenciaHistoricoProduto:''
       },
       report:null, reportLoading:false, reportError:'', relatorioAberto:'', descontoPeriodo:'mensal', descontoSelecionado:'', descontoFornecedor:'',
@@ -1219,7 +1212,7 @@
       const atalhos='<div class="visaoA-atalhos">'
         +'<button type="button" class="visaoA-atalho a1" onclick="app.openQuote()">+ Nova cotação</button>'
         +'<button type="button" class="visaoA-atalho a2" onclick="app.openSupplier()">+ Novo fornecedor</button>'
-        +'<button type="button" class="visaoA-atalho a3" onclick="app.abrirRelatorio(\'gerar\')">Gerar compra</button>'
+        +'<button type="button" class="visaoA-atalho a3" onclick="app.visaoCotacoes(\'Aprovada\')">Gerar compra</button>'
         +'<button type="button" class="visaoA-atalho a4" onclick="app.abrirRelatorio(\'comparar\')">★ Comparar preços</button>'
         +'</div>';
       function vCard(view,icone,rotulo,numero,dica,cor){
@@ -1535,7 +1528,7 @@
       rows.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')) || String(b.id).localeCompare(String(a.id)));
       const toolbar='<div class="toolbar"><div class="grow"><input style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar cotação..." value="'+escAttr(f.cotacoes)+'" onchange="app.setFilter(\'cotacoes\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesStatus\',this.value)"><option value="">Todos os status</option>'+['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'].map(x=>'<option '+(f.cotacoesStatus===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'<option value="__sem__" '+(f.cotacoesStatus==='__sem__'?'selected':'')+'>Sem status</option>'+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesProduto\',this.value)"><option value="">Todos os produtos</option>'+prods.map(p=>'<option value="'+escAttr(p.id)+'" '+(f.cotacoesProduto===p.id?'selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesFornecedor\',this.value)"><option value="">Todos os fornecedores</option>'+forns.map(x=>'<option value="'+escAttr(x.id)+'" '+(f.cotacoesFornecedor===x.id?'selected':'')+'>'+esc(x.nome)+'</option>').join('')+'</select>'+(state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''):'')+'</div>';
       const table=rows.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Data / ID</th><th>Produto</th><th>Fornecedor</th><th class="num">Qtd</th><th class="num">Unitário</th><th class="num">Total</th><th>Status</th><th class="actions">Ações</th></tr></thead><tbody>'+rows.map(x=>
-        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td><div class="product-cell quote-product-cell">'+productThumbnail(productsById.get(String(x.produtoId)))+'<div class="pc-body"><div class="main-cell">'+esc(pm[x.produtoId]||x.produtoId)+'</div><div class="small">'+esc(short(x.descricao||'',65))+'</div></div></div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num">'+money(x.precoUnitario)+(x.unidade==='m²'?' /m²':(x.unidade==='kg'||x.unidade==='kg/un')?' /kg':'')+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+badge(x.status)+(x.vencedor?' <span class="badge ok">Vencedora</span>':'')+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openQuote(\''+jsq(x.id)+'\')">Editar</button> <button class="btn sm gold" onclick="app.openPrice(\''+jsq(x.id)+'\')">Alterar preço</button>':'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deleteQuote(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
+        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td><div class="product-cell quote-product-cell">'+productThumbnail(productsById.get(String(x.produtoId)))+'<div class="pc-body"><div class="main-cell">'+esc(pm[x.produtoId]||x.produtoId)+'</div><div class="small">'+esc(short(x.descricao||'',65))+'</div></div></div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num">'+money(x.precoUnitario)+(x.unidade==='m²'?' /m²':(x.unidade==='kg'||x.unidade==='kg/un')?' /kg':'')+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+badge(x.status)+(x.vencedor?' <span class="badge ok">Vencedora</span>':'')+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openQuote(\''+jsq(x.id)+'\')">Editar</button> <button class="btn sm gold" onclick="app.openPrice(\''+jsq(x.id)+'\')">Alterar preço</button>'+(norm(x.status)==='aprovada'?' <button class="btn sm green" onclick="app.gerarCompra(\''+jsq(x.id)+'\')">Gerar compra</button>':''):'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deleteQuote(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
       ).join('')+'</tbody></table></div>':empty('📋','Nenhuma cotação encontrada','Registre propostas para comparar preços e escolher o melhor fornecedor.',state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''):'');
       return pageHead('Cotações',rows.length+' registro(s)','<button class="btn" onclick="app.exportCotacoes()">Exportar CSV</button>')+toolbar+table;
     }
@@ -1551,36 +1544,6 @@
         return Object.assign({},q,{total:total});
       }).sort((a,b)=>a.total-b.total);
     }
-    function renderComparacao(){
-      const prods=(state.data.produtos||[]);
-      const withOffers=prods.filter(p=>(state.data.cotacoes||[]).some(q=>q.produtoId===p.id));
-      if(!prods.length) return pageHead('Comparação de Preços','Compare o custo total do mesmo produto entre fornecedores')+empty('⚖','Nenhum produto cadastrado','Cadastre produtos e cotações para comparar.',(state.canEdit?'<button class="btn primary" onclick="app.openProduct()">+ Novo produto</button>':''));
-      if(!withOffers.length) return pageHead('Comparação de Preços','Compare o custo total do mesmo produto entre fornecedores')+empty('⚖','Nenhuma cotação registrada','Registre cotações de um mesmo produto com fornecedores diferentes.',(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''));
-      if(!state.filters.comparacaoProduto || !withOffers.some(p=>p.id===state.filters.comparacaoProduto)) state.filters.comparacaoProduto=withOffers[0].id;
-      const pid=state.filters.comparacaoProduto; const product=byId(prods,pid);
-      let offers=latestOffersForProduct(pid); const fm={}; (state.data.fornecedores||[]).forEach(f=>fm[f.id]=f);
-      const sort=state.filters.comparacaoSort||'total';
-      offers=offers.slice().sort((a,b)=>{
-        if(sort==='prazo') return String(a.prazoEntrega||'').localeCompare(String(b.prazoEntrega||''));
-        if(sort==='validade') return String(a.validade||'').localeCompare(String(b.validade||''));
-        return a.total-b.total;
-      });
-      const best=offers.length?Math.min(...offers.map(o=>o.total)):0;
-      const max=offers.length?Math.max(...offers.map(o=>o.total)):0;
-      const economy=round2(max-best);
-      const select='<select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px;min-width:260px" onchange="app.setComparison(this.value)">'+withOffers.map(p=>'<option value="'+escAttr(p.id)+'" '+(p.id===pid?'selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select><select class="sort-select" style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setComparisonSort(this.value)"><option value="total" '+(sort==='total'?'selected':'')+'>Ordenar por preço total</option><option value="prazo" '+(sort==='prazo'?'selected':'')+'>Ordenar por prazo</option><option value="validade" '+(sort==='validade'?'selected':'')+'>Ordenar por validade</option></select>';
-      const bars=offers.map(o=>{
-        const pct=max?Math.max(4,(o.total/max)*100):4;
-        const f=fm[o.fornecedorId]||{nome:o.fornecedorId};
-        return '<div class="compare-bar '+(o.total===best?'best':'')+'"><div class="who" title="'+escAttr(f.nome)+'">'+esc(f.nome)+'</div><div class="track"><div class="fill" style="width:'+pct+'%"></div></div><div class="amount">'+money(o.total)+'</div></div>';
-      }).join('');
-      const table=offers.length?'<div class="table-wrap" style="margin-top:14px"><table class="table"><thead><tr><th>Fornecedor</th><th class="num">Unitário</th><th class="num">Desconto</th><th class="num">Frete</th><th class="num">Custo total</th><th>Prazo</th><th>Validade</th><th>Status</th><th class="actions">Ação</th></tr></thead><tbody>'+offers.map(o=>{
-        const f=fm[o.fornecedorId]||{nome:o.fornecedorId};
-        return '<tr'+(o.total===best?' style="background:#f2fbf6"':'')+'><td><div class="main-cell">'+esc(f.nome)+'</div><div class="small">'+esc(o.id)+(o.vencedor?' · vencedora':'')+'</div></td><td class="num">'+money(o.precoUnitario)+'</td><td class="num">'+esc(number(o.desconto))+'%</td><td class="num">'+money(o.frete)+'</td><td class="num" style="font-weight:900;'+(o.total===best?'color:var(--green)':'')+'">'+money(o.total)+'</td><td>'+esc(o.prazoEntrega||'—')+'</td><td>'+esc(dateBR(o.validade))+'</td><td>'+badge(o.status)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm gold" onclick="app.openPrice(\''+jsq(o.id)+'\')">Alterar preço</button>':'')+'</td></tr>';
-      }).join('')+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida.</p>';
-      return pageHead('Comparação de Preços','Custo total = quantidade × preço unitário × (1 − desconto) + frete')+'<div class="toolbar">'+select+'</div><div class="grid three"><section class="stat"><div class="label">Produto</div>'+productCell(product,'')+'<div class="hint">'+esc(product?product.especificacao||'':'')+'</div></section><section class="stat"><div class="label">Melhor custo total</div><div class="value" style="color:var(--green)">'+money(best)+'</div><div class="hint">'+esc(offers.length)+' oferta(s) válida(s)</div></section><section class="stat"><div class="label">Economia possível</div><div class="value">'+money(economy)+'</div><div class="hint">em relação à maior oferta</div></section></div>'+panel('Comparativo visual','Quanto menor, melhor',bars)+table+'<p class="note" style="margin-top:14px">O destaque verde indica a menor proposta válida. O sistema não soma produtos diferentes; a comparação é feita dentro do mesmo produto.</p>';
-    }
-
     /* ------------------------------ histórico de preços ------------------------------ */
     function renderPrecos(){
       const f=state.filters; const prods=state.data.produtos||[]; const forns=state.data.fornecedores||[];
@@ -1704,7 +1667,6 @@
     const RELATORIOS=[
       {id:'comparar',icone:'⚖',cor:'#2563eb',nome:'Comparar fornecedor',desc:'O mais barato + diferença em %'},
       {id:'historico',icone:'📈',cor:'#7c3aed',nome:'Histórico de preço',desc:'Preço do produto por data: subiu ou caiu'},
-      {id:'gerar',icone:'🛒',cor:'#16a34a',nome:'Gerar compra',desc:'Cotação aprovada vira compra em 1 clique'},
       {id:'economia',icone:'💡',cor:'#d97706',nome:'Economia',desc:'Quanto economizou vs. preço médio'},
       {id:'indicadores',icone:'📊',cor:'#16324f',nome:'Indicadores gerais',desc:'Período, fornecedor, categoria e produto'},
       {id:'desconto',icone:'%',cor:'#dc2626',nome:'Pedir desconto',desc:'Quem você mais gasta e deve cobrar desconto'}
@@ -1949,13 +1911,7 @@
           +chart);
       }
 
-      /* 3) gerar compra da cotação aprovada */
       const aprovadas=(state.data.cotacoes||[]).filter(q=>norm(q.status)==='aprovada').sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
-      const productsById=new Map(prods.map(p=>[String(p.id),p]));
-      const rows3=aprovadas.map(q=>'<tr><td><div class="main-cell">'+esc(q.id)+'</div><div class="small">'+esc(dateBR(q.data))+'</div></td><td>'+productCell(productsById.get(String(q.produtoId)),q.produtoId)+'</td><td>'+esc(fm[q.fornecedorId]||q.fornecedorId)+'</td><td class="num">'+esc(number(q.quantidade))+' '+esc(q.unidade||'')+'</td><td class="num" style="font-weight:900">'+money(q.precoTotal)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm green" onclick="app.gerarCompra(\''+jsq(q.id)+'\')">Gerar compra</button>':'<span class="muted">Consulta</span>')+'</td></tr>').join('');
-      const bloco3=panel('Gerar compra','1 clique abre a compra já preenchida — fornecedor, produto, quantidade e preços da cotação, sem redigitar',
-        aprovadas.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Cotação</th><th>Produto</th><th>Fornecedor</th><th class="num">Qtd</th><th class="num">Total</th><th class="actions">Ação</th></tr></thead><tbody>'+rows3+'</tbody></table></div>'
-        :empty('✅','Nenhuma cotação aprovada','Quando uma cotação estiver com status Aprovada, ela aparece aqui para gerar a compra.',''));
 
       /* 4) relatório de economia: mais barato vs média */
       let economiaTotal=0, baseTotal=0; const porMes={};
@@ -1982,7 +1938,7 @@
         +'<section class="stat"><div class="label">Economia média</div><div class="value">'+number(pctEconomia)+'%</div><div class="hint">sobre o valor médio cotado</div></section></div>'
         +barras);
 
-      return ({comparar:bloco1,historico:bloco2,gerar:bloco3,economia:bloco4})[qual]||bloco1;
+      return ({comparar:bloco1,historico:bloco2,economia:bloco4})[qual]||bloco1;
     }
 
     /* ------------------------------ configurações ------------------------------ */
@@ -2195,7 +2151,7 @@
       setFilter(key,value){ state.filters[key]=value; render(); },
       visaoCotacoes(status){ state.filters.cotacoesStatus=status; this.setView('cotacoes'); },
       visaoFornecedores(categoria){ state.filters.fornecedoresCategoria=categoria; this.setView('fornecedores'); },
-      visaoComparar(produtoId){ state.filters.inteligenciaProduto=produtoId; state.filters.comparacaoProduto=produtoId; this.abrirRelatorio('comparar'); },
+      visaoComparar(produtoId){ state.filters.inteligenciaProduto=produtoId; this.abrirRelatorio('comparar'); },
       abrirRelatorio(id){ if(id==='desconto'){ state.descontoFornecedor=''; state.descontoSelecionado=''; } state.relatorioAberto=id||''; state.view='relatorios'; location.hash='relatorios'; this.closeMenu(); window.scrollTo({top:0,behavior:'smooth'}); if(id==='indicadores' && !state.report) this.loadReport(); else render(); },
       voltarRelatorios(){ state.relatorioAberto=''; state.descontoFornecedor=''; state.descontoSelecionado=''; render(); },
       descontoSetPeriodo(p){ state.descontoPeriodo=p; state.descontoSelecionado=''; render(); },
@@ -2218,8 +2174,6 @@
           await loadData(false); render(); toast('Oportunidade descartada.','success');
         }catch(e){ toast(e.message||String(e),'error'); } finally{ setBusy(false); }
       },
-      setComparison(value){ state.filters.comparacaoProduto=value; render(); },
-      setComparisonSort(value){ state.filters.comparacaoSort=value; render(); },
       gerarCompra(id){
         if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
         const q=byId(state.data.cotacoes,id); if(!q) return;
