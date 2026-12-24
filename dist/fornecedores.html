@@ -178,9 +178,10 @@
     .report-ranking th:nth-child(2),.report-ranking td:nth-child(2){width:18%}
     .report-ranking th:last-child,.report-ranking td:last-child{width:30%}
     .report-ranking .num{white-space:normal;overflow-wrap:anywhere}
+    .top-rank-grid{align-items:start}
     .top-rank-grid .panel{display:flex;flex-direction:column}
-    .rank-list{display:flex;flex-direction:column;gap:8px;flex:1}
-    .rank-row{flex:1;min-height:94px;box-sizing:border-box;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;border:1px solid #e6eef4;border-radius:13px;background:#fbfdff;opacity:0;transform:translateY(8px);animation:rankIn .5s ease forwards;animation-delay:calc(var(--i)*70ms)}
+    .rank-list{display:flex;flex-direction:column;gap:8px}
+    .rank-row{flex:0 0 auto;min-height:94px;box-sizing:border-box;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;border:1px solid #e6eef4;border-radius:13px;background:#fbfdff;opacity:0;transform:translateY(8px);animation:rankIn .5s ease forwards;animation-delay:calc(var(--i)*70ms)}
     .rank-row .thumb{width:56px;height:56px;flex:0 0 56px}
     @media (max-width:560px){.rank-row{min-height:86px;padding:10px}.rank-row .thumb{width:48px;height:48px;flex-basis:48px}}
     .rank-row.top1{background:linear-gradient(90deg,#fff7dd,#fffdf4);border-color:#f0d98c;box-shadow:0 6px 18px rgba(212,175,55,.18)}
@@ -2226,7 +2227,7 @@
         const compra={data:todayISO(),fornecedorId:q.fornecedorId,produtoId:q.produtoId,quantidade:q.quantidade,unidade:q.unidade||'un',pesoUnitario:q.pesoUnitario||'',precoUnitario:round2((Number(q.precoUnitario)||0)*(1-desconto/100)),frete:q.frete||0,situacao:'Pendente',cotacaoId:q.id,observacoes:'Gerada a partir da cotação '+q.id+(desconto?' (desconto de '+number(desconto)+'% já aplicado no preço unitário)':'')};
         openModal('Gerar compra — '+q.id,purchaseForm(compra),true); app.updatePurchaseUnit();
       },
-      setReportFilter(key,value){ state.reportFilters[key]=value; state.report=null; state.reportError=''; },
+      setReportFilter(key,value){ state.reportFilters[key]=value; state.report=null; state.reportError=''; if(state.reportLoading){ state.reportReloadPending=true; } else { this.loadReport(); } },
       openModal, closeModal,
 
       showRegister(){
@@ -2633,7 +2634,7 @@
         state.reportLoading=true; state.reportError=''; render();
         try{ const r=await api('getRelatorios',state.reportFilters); if(!r.ok) throw new Error(r.error||'Falha'); state.report=r; }
         catch(e){ state.reportError=e.message||String(e); toast(e.message,'error'); }
-        finally{ state.reportLoading=false; render(); }
+        finally{ state.reportLoading=false; render(); if(state.reportReloadPending){ state.reportReloadPending=false; this.loadReport(); } }
       },
       exportReport(){
         const f=state.reportFilters;
