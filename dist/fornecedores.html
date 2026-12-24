@@ -178,6 +178,26 @@
     .report-ranking th:nth-child(2),.report-ranking td:nth-child(2){width:18%}
     .report-ranking th:last-child,.report-ranking td:last-child{width:30%}
     .report-ranking .num{white-space:normal;overflow-wrap:anywhere}
+    .rank-list{display:flex;flex-direction:column;gap:8px}
+    .rank-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid #e6eef4;border-radius:13px;background:#fbfdff;opacity:0;transform:translateY(8px);animation:rankIn .5s ease forwards;animation-delay:calc(var(--i)*70ms)}
+    .rank-row.top1{background:linear-gradient(90deg,#fff7dd,#fffdf4);border-color:#f0d98c;box-shadow:0 6px 18px rgba(212,175,55,.18)}
+    .rank-row.top2{background:linear-gradient(90deg,#f4f6f8,#fff);border-color:#d8dee4}
+    .rank-row.top3{background:linear-gradient(90deg,#fdf1e7,#fff);border-color:#ecd2b8}
+    .rank-pos{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#eef3f7;font-weight:900;color:var(--navy)}
+    .rank-row.top1 .rank-pos{background:#ffe9a8;animation:trophyBounce 1.6s ease-in-out infinite}
+    .rank-main{min-width:0}.rank-name{font-weight:800;color:var(--navy);font-size:12.5px;overflow-wrap:anywhere}
+    .rank-bar{height:7px;background:#edf3f7;border-radius:99px;overflow:hidden;margin-top:6px}
+    .rank-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8ca9bd,var(--navy));animation:rankGrow .9s ease forwards;animation-delay:calc(120ms + var(--i)*70ms)}
+    .rank-row.top1 .rank-fill{background:linear-gradient(90deg,#f2c94c,#d4af37)}
+    .rank-row.top2 .rank-fill{background:linear-gradient(90deg,#cfd8de,#93a5b1)}
+    .rank-row.top3 .rank-fill{background:linear-gradient(90deg,#e0a370,#b87333)}
+    .rank-meta{text-align:right;white-space:nowrap}.rank-value{font-weight:900;color:var(--navy);font-size:12.5px}
+    .rank-qty{font-size:10px;color:var(--muted);margin-top:2px}
+    .rank-trophy{display:inline-block;animation:trophyBounce 1.8s ease-in-out infinite}
+    @keyframes rankIn{to{opacity:1;transform:none}}
+    @keyframes rankGrow{to{width:var(--w)}}
+    @keyframes trophyBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+    @media (prefers-reduced-motion:reduce){.rank-row,.rank-fill,.rank-trophy,.rank-row.top1 .rank-pos{animation:none;opacity:1;transform:none}.rank-fill{width:var(--w)}}
 
     .badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.2px;white-space:nowrap}
     .badge.ok{background:var(--green-bg);color:var(--green)}
@@ -1571,9 +1591,19 @@
       const cards=[card('Cotações',t.cotacoes||0,'no período', '📋'),card('Valor cotado',money(t.valorCotacoes||0),'propostas válidas','💰'),card('Valor aprovado',money(t.valorAprovado||0),'cotações aprovadas','✅'),card('Compras',t.compras||0,money(t.valorCompras||0),'🛒'),card('Economia',money(t.economia||0),'comparando ofertas','💡')].join('');
       const maxSeries=Math.max(1,...(r.serieMensal||[]).map(x=>Math.max(x.valorCotacoes||0,x.valorCompras||0)));
       const series='<div class="mini-chart">'+(r.serieMensal||[]).map(x=>'<div class="col"><div class="val">'+esc(short(money(x.valorCotacoes),12))+'</div><div class="bar" style="height:'+Math.max(4,(x.valorCotacoes/maxSeries)*78)+'px" title="Cotações: '+esc(money(x.valorCotacoes))+'"></div><div class="lbl">'+esc(x.mes)+'</div></div>').join('')+'</div>';
-      const topF=(r.topFornecedores||[]).length?'<div class="table-wrap"><table class="table compact report-ranking"><thead><tr><th>Fornecedor</th><th class="num">Cotações</th><th class="num">Valor</th></tr></thead><tbody>'+r.topFornecedores.map(x=>'<tr><td>'+esc(x.nome)+'</td><td class="num">'+esc(x.quantidade)+'</td><td class="num">'+money(x.total)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Sem dados no período.</p>';
-      const productsById=new Map((state.data.produtos||[]).map(p=>[String(p.id),p])); const topP=(r.topProdutos||[]).length?'<div class="table-wrap"><table class="table compact report-ranking"><thead><tr><th>Produto</th><th class="num">Cotações</th><th class="num">Valor</th></tr></thead><tbody>'+r.topProdutos.map(x=>'<tr><td>'+productCell(productsById.get(String(x.id)),x.nome)+'</td><td class="num">'+esc(x.quantidade)+'</td><td class="num">'+money(x.total)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Sem dados no período.</p>';
-      return filters+'<div class="grid cards">'+cards+'</div><div class="grid two" style="margin-top:16px">'+panel('Evolução mensal','Valor cotado por mês',series)+panel('Cotações por status','Distribuição no período','<div class="chips">'+Object.entries(r.porStatus||{}).map(([s,n])=>'<span class="chip">'+esc(s)+' <b>'+esc(n)+'</b></span>').join('')+'</div>')+'</div><div class="grid two" style="margin-top:16px">'+panel('Top fornecedores','Por valor cotado',topF)+panel('Top produtos','Por valor cotado',topP)+'</div>';
+      const rankingHtml=(items,cellFn)=>{
+        if(!items||!items.length) return '<p class="muted">Sem dados no período.</p>';
+        const max=Math.max(1,...items.map(x=>Number(x.total)||0));
+        const medalhas=['🥇','🥈','🥉'];
+        return '<div class="rank-list">'+items.map((x,i)=>{
+          const pct=Math.max(4,Math.round((Number(x.total)||0)/max*100));
+          return '<div class="rank-row'+(i<3?' top'+(i+1):'')+'" style="--i:'+i+'"><div class="rank-pos" title="'+(i+1)+'º lugar">'+(medalhas[i]||(i+1))+'</div><div class="rank-main"><div class="rank-name">'+cellFn(x)+'</div><div class="rank-bar"><div class="rank-fill" style="--w:'+pct+'%"></div></div></div><div class="rank-meta"><div class="rank-value">'+money(x.total)+'</div><div class="rank-qty">'+esc(x.quantidade)+' cotação(ões)</div></div></div>';
+        }).join('')+'</div>';
+      };
+      const topF=rankingHtml(r.topFornecedores,x=>esc(x.nome));
+      const productsById=new Map((state.data.produtos||[]).map(p=>[String(p.id),p]));
+      const topP=rankingHtml(r.topProdutos,x=>productCell(productsById.get(String(x.id)),x.nome));
+      return filters+'<div class="grid cards">'+cards+'</div><div class="grid two" style="margin-top:16px">'+panel('Evolução mensal','Valor cotado por mês',series)+panel('Cotações por status','Distribuição no período','<div class="chips">'+Object.entries(r.porStatus||{}).map(([s,n])=>'<span class="chip">'+esc(s)+' <b>'+esc(n)+'</b></span>').join('')+'</div>')+'</div><div class="grid two" style="margin-top:16px">'+panel('🏆 Top fornecedores','Por valor cotado',topF)+panel('🏆 Top produtos','Por valor cotado',topP)+'</div>';
     }
 
 
