@@ -1601,6 +1601,7 @@
           +'<div class="opo-precos"><div class="opo-preco"><span>Seu preço atual'+(o.fornecedorAtual?' · '+esc(o.fornecedorAtual):'')+'</span><b>'+money(o.precoAtual)+'</b><span>por '+esc(o.unidade||'un')+'</span></div>'
           +'<div class="opo-preco achado"><span>Preço achado</span><b>'+money(o.precoAchado)+'</b><span>por '+esc(o.unidade||'un')+(o.quantidade?' · qtd. '+number(o.quantidade):'')+'</span></div></div>'
           +'<span class="opo-eco">Economiza '+money(eco)+'/'+esc(o.unidade||'un')+' · '+number(pct)+'%</span>'
+          +(o.confiabilidade?'<br><span class="opo-eco" style="'+(norm(o.confiabilidade).includes('confiavel')?'background:#e6f6ec;color:#137333':norm(o.confiabilidade).includes('atencao')?'background:#fff4e0;color:#9a5b00':'background:#fde8e8;color:#a11')+'">'+(norm(o.confiabilidade).includes('confiavel')?'🛡️ Confiável':norm(o.confiabilidade).includes('atencao')?'⚠️ Atenção':'⛔ Suspeito')+'</span>':'')
           +'<div class="opo-meta">'
           +(o.link?'<a href="'+escAttr(o.link)+'" target="_blank" rel="noopener">Ver na loja ↗</a>':'')
           +(contato?'<br>Contato: '+contato:'')
@@ -1608,6 +1609,7 @@
           +(whats?'<br><a class="opo-whats" href="'+escAttr(whats)+'" target="_blank" rel="noopener">💬 Falar no WhatsApp da loja</a>':'')
           +(o.email?'<br>E-mail: '+esc(o.email):'')
           +(o.endereco?'<br>'+esc(o.endereco):'')
+          +(o.analiseConfiabilidade?'<br><b>Análise de confiabilidade:</b> '+esc(o.analiseConfiabilidade):'')
           +(o.observacoes?'<br>'+esc(o.observacoes):'')
           +'<br><span class="small">Achado em '+esc(dateTimeBR(o.criadoEm))+'</span></div>'
           +'<div class="opo-acoes"><button type="button" class="opo-aprovar" onclick="app.aprovarOportunidade(\''+jsq(o.id)+'\')">✓ APROVADO</button>'

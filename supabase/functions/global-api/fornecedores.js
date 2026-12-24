@@ -24,7 +24,7 @@ const CFG = Object.freeze({
     CONFIGURACOES: ['Chave','Valor','Descrição'],
     USUARIOS: ['E-mail','Nome','Perfil','Status','Último acesso','Atualizado em','SenhaHash','SenhaSalt','Solicitado em','Aprovado por','Aprovado em'],
     SESSOES: ['TokenHash','Email','ExpiraEm','Revogada','CriadaEm'],
-    OPORTUNIDADES: ['ID oportunidade','Status','ID produto','Produto','Imagem','Loja / Fornecedor','Categoria','Bairro','Cidade','Contato','Telefone / WhatsApp','E-mail','Website / Catálogo','Endereço','CNPJ','Preço atual (R$)','Fornecedor atual','Preço achado (R$)','Quantidade','Unidade','Peso unitário (kg)','Frete (R$)','Link da loja','Observações','Chave','ID fornecedor aprovado','ID cotação aprovada','Criado em','Atualizado em'],
+    OPORTUNIDADES: ['ID oportunidade','Status','ID produto','Produto','Imagem','Loja / Fornecedor','Categoria','Bairro','Cidade','Contato','Telefone / WhatsApp','E-mail','Website / Catálogo','Endereço','CNPJ','Preço atual (R$)','Fornecedor atual','Preço achado (R$)','Quantidade','Unidade','Peso unitário (kg)','Frete (R$)','Link da loja','Observações','Chave','ID fornecedor aprovado','ID cotação aprovada','Criado em','Atualizado em','Confiabilidade','Análise de confiabilidade'],
     COMPRAS: ['ID compra','Data','ID fornecedor','ID produto','Quantidade','Preço unitário (R$)','Preço total (R$)','Frete (R$)','Responsável','Número do pedido','Número da nota fiscal','Situação da entrega','Observações','ID cotação','Atualizado em','Unidade','Peso unitário (kg)']
   },
   QUOTE_STATUS: ['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'],
@@ -754,7 +754,8 @@ function mapOportunidade_(o) {
     unidade: str_(o['Unidade']) || 'un', pesoUnitario: num_(o['Peso unitário (kg)']), frete: num_(o['Frete (R$)']),
     link: str_(o['Link da loja']), observacoes: str_(o['Observações']), chave: str_(o['Chave']),
     fornecedorAprovadoId: str_(o['ID fornecedor aprovado']), cotacaoAprovadaId: str_(o['ID cotação aprovada']),
-    criadoEm: dateTimeStr_(o['Criado em']), atualizadoEm: dateTimeStr_(o['Atualizado em'])
+    criadoEm: dateTimeStr_(o['Criado em']), atualizadoEm: dateTimeStr_(o['Atualizado em']),
+    confiabilidade: str_(o['Confiabilidade']), analiseConfiabilidade: str_(o['Análise de confiabilidade'])
   };
 }
 function oportunidades_() {
@@ -1460,6 +1461,9 @@ function registrarOportunidade(payload) {
         if (telNovo) obj['Telefone / WhatsApp'] = telNovo;
         if (safeText_(p.contato, 200)) obj['Contato'] = safeText_(p.contato, 200);
         if (safeText_(p.email, 200)) obj['E-mail'] = safeText_(p.email, 200);
+        if (safeText_(p.confiabilidade, 60)) obj['Confiabilidade'] = safeText_(p.confiabilidade, 60);
+        if (safeText_(p.analiseConfiabilidade, 2000)) obj['Análise de confiabilidade'] = safeText_(p.analiseConfiabilidade, 2000);
+        if (safeText_(p.cnpj, 30)) obj['CNPJ'] = cnpjDigits_(p.cnpj);
         obj['Atualizado em'] = now_();
         writeObject_('OPORTUNIDADES', obj, 'ID oportunidade', existente.id);
         return { ok: true, duplicada: true, item: mapOportunidade_(obj) };
@@ -1482,7 +1486,8 @@ function registrarOportunidade(payload) {
     'Unidade': safeText_(p.unidade, 30) || product.unidade || 'un',
     'Peso unitário (kg)': num_(p.pesoUnitario) || '', 'Frete (R$)': round2_(num_(p.frete)),
     'Link da loja': link, 'Observações': safeText_(p.observacoes, 2000), 'Chave': chave,
-    'ID fornecedor aprovado': '', 'ID cotação aprovada': '', 'Criado em': now_(), 'Atualizado em': now_()
+    'ID fornecedor aprovado': '', 'ID cotação aprovada': '', 'Criado em': now_(), 'Atualizado em': now_(),
+    'Confiabilidade': safeText_(p.confiabilidade, 60), 'Análise de confiabilidade': safeText_(p.analiseConfiabilidade, 2000)
   };
   appendObject_('OPORTUNIDADES', row);
   logAction_(user, 'Registrar oportunidade', 'OPORTUNIDADES', id, {}, row);
