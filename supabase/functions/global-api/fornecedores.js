@@ -763,7 +763,11 @@ function oportunidades_() {
 }
 function ensureOportunidades_() {
   const ss = ss_(); let sh = ss.getSheetByName('OPORTUNIDADES');
-  if (!sh) { sh = ss.insertSheet('OPORTUNIDADES'); sh.getRange(1,1,1,CFG.SHEETS.OPORTUNIDADES.length).setValues([CFG.SHEETS.OPORTUNIDADES]); }
+  if (!sh) { sh = ss.insertSheet('OPORTUNIDADES'); sh.getRange(1,1,1,CFG.SHEETS.OPORTUNIDADES.length).setValues([CFG.SHEETS.OPORTUNIDADES]); return sh; }
+  const headers = headers_(sh);
+  const current = headers.slice();
+  CFG.SHEETS.OPORTUNIDADES.forEach(h => { if (current.indexOf(h) < 0) current.push(h); });
+  if (current.join('|') !== headers.join('|')) sh.getRange(1,1,1,current.length).setValues([current]);
   return sh;
 }
 function normChave_(v){return str_(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
