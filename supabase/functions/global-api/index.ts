@@ -7,7 +7,7 @@ import {createModule as fornecedores} from './fornecedores.js';
 import {createModule as maquinas} from './maquinas.js';
 const URL=Deno.env.get('SUPABASE_URL')!, KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const db=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json; charset=utf-8'};
+const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-oportunidade-token','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json; charset=utf-8'};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
 const checked=r=>{if(r.error)throw Error(r.error.message);return r.data;};
 const factories={gastos,fornecedores,maquinas};
@@ -78,7 +78,7 @@ async function changeOwnPassword(p,u,token){
 }
 
 const readNames={gastos:new Set(['getBootstrap','getDadosDashboard','getAuditoria','listarUsuarios']),fornecedores:new Set(['getBootstrap','getRelatorios','getProductImage','selfTest']),maquinas:new Set(['setupStatus','bootstrap','detalheEquipamento','listarMovimentacoes','listarManutencoes','listarUsuarios','listarAuditoria'])};
-const writeNames={gastos:new Set(['addGasto','editarGasto','excluirGasto','ajustarSaldo','alterarOrcamento','cadastrarOpcao','excluirFuncionario','editarAjuste','excluirAjuste']),fornecedores:new Set(['salvarFornecedor','desativarFornecedor','salvarProduto','excluirProduto','salvarCotacao','excluirCotacao','alterarPreco','salvarCompra','excluirCompra','salvarConfiguracao']),maquinas:new Set(['criarEquipamento','editarEquipamento','marcarRevisadoEquipamento','inativarEquipamento','reativarEquipamento','excluirEquipamento','criarColaborador','editarColaborador','inativarColaborador','reativarColaborador','excluirColaborador','criarCategoria','editarCategoria','inativarCategoria','reativarCategoria','excluirCategoria','criarObra','editarObra','inativarObra','reativarObra','excluirObra','registrarEntrega','registrarDevolucao','registrarTransferencia','abrirManutencao','atualizarManutencao','concluirManutencao','cancelarManutencao','sincronizarTudo'])};
+const writeNames={gastos:new Set(['addGasto','editarGasto','excluirGasto','ajustarSaldo','alterarOrcamento','cadastrarOpcao','excluirFuncionario','editarAjuste','excluirAjuste']),fornecedores:new Set(['salvarFornecedor','desativarFornecedor','salvarProduto','excluirProduto','salvarCotacao','excluirCotacao','alterarPreco','salvarCompra','excluirCompra','salvarConfiguracao','registrarOportunidade','aprovarOportunidade','descartarOportunidade']),maquinas:new Set(['criarEquipamento','editarEquipamento','marcarRevisadoEquipamento','inativarEquipamento','reativarEquipamento','excluirEquipamento','criarColaborador','editarColaborador','inativarColaborador','reativarColaborador','excluirColaborador','criarCategoria','editarCategoria','inativarCategoria','reativarCategoria','excluirCategoria','criarObra','editarObra','inativarObra','reativarObra','excluirObra','registrarEntrega','registrarDevolucao','registrarTransferencia','abrirManutencao','atualizarManutencao','concluirManutencao','cancelarManutencao','sincronizarTudo'])};
 function legacyUsers(users,m){if(m==='maquinas')return [['ID','NOME','EMAIL','PERFIL','STATUS','CRIADO_EM','ATUALIZADO_EM'],...users.map(u=>[u.id,u.nome,u.email,level(u,m)==='GERENCIAR'?'ADMINISTRADOR':'VISUAL',u.status,u.criado_em,u.criado_em])];return [['E-mail','Nome','Perfil','Status','Último acesso','Atualizado em','SenhaHash','SenhaSalt','Solicitado em','Aprovado por','Aprovado em'],...users.map(u=>[u.email,u.nome,level(u,m)==='GERENCIAR'?'ADMIN':'CONSULTA',u.status,'','','','','','',''])];}
 function addVirtualUsers(ctx,users,m){ctx.book.USUARIOS=legacyUsers(users,m);ctx.book.SESSOES=[[]];}
 async function runModule(m,fn,args,u,requestId){
@@ -114,11 +114,34 @@ async function panel(u){
  })());}
  await Promise.all(jobs);return {ok:true,usuario:publicUser(u),ambiente:'GLOBAL ECOSISTEMA',atualizadoEm:new Date().toLocaleString('pt-BR',{timeZone:'America/Recife'}),vazio:!apps.pedidos?.valor,apps,atividades:[]};
 }
+const OPORTUNIDADE_TOKEN_HASH='cc56b12d2abb42a87a2874ed55bc1cb21dc55a010d989428530473bc3351ec0f';
+async function oportunidadeTokenOk(req){
+ const token=req.headers.get('x-oportunidade-token')||'';
+ if(token.length<32)return false;
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+ const hex=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+ return hex===OPORTUNIDADE_TOKEN_HASH;
+}
+async function oportunidadeAction(fn,args,requestId){
+ const users=await allUsers();
+ const admin=users.find(u=>u.perfil==='SUPERADMIN'&&u.status==='ATIVO')||users.find(u=>level(u,'fornecedores')==='GERENCIAR'&&u.status==='ATIVO');
+ if(!admin)throw Error('Nenhum administrador ativo para registrar a oportunidade.');
+ if(fn==='referencias'){
+  const boot=await runModule('fornecedores','getBootstrap',[],admin,'');
+  return {ok:true,data:boot.data};
+ }
+ if(fn==='registrarOportunidade')return runModule('fornecedores','registrarOportunidade',args,admin,requestId);
+ throw Error('Operação de oportunidade indisponível.');
+}
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response(null,{headers:cors});if(req.method!=='POST')return reply({error:'Método inválido.'},405);
  try{
   const text=await req.text();if(text.length>2500000)return reply({error:'Requisição muito grande.'},413);
   const body=JSON.parse(text),m=str(body.modulo),fn=str(body.fn),args=Array.isArray(body.args)?body.args:[];
+  if(m==='oportunidades'){
+   if(!await oportunidadeTokenOk(req))return reply({error:'Acesso da pesquisa não autorizado.'},401);
+   return reply({data:await oportunidadeAction(fn,args,str(body.requestId,100))});
+  }
   const token=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');if(!token)return reply({error:'Entre na sua conta.'},401);
   const auth=await db.auth.getUser(token);if(auth.error||!auth.data.user)return reply({error:'Sessão expirada.'},401);
   const u=checked(await db.from('pedidos_usuarios').select('*').eq('id',auth.data.user.id).maybeSingle());if(!u||u.status!=='ATIVO')return reply({error:'Cadastro pendente ou bloqueado.'},403);

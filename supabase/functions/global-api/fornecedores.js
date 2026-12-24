@@ -24,6 +24,7 @@ const CFG = Object.freeze({
     CONFIGURACOES: ['Chave','Valor','Descrição'],
     USUARIOS: ['E-mail','Nome','Perfil','Status','Último acesso','Atualizado em','SenhaHash','SenhaSalt','Solicitado em','Aprovado por','Aprovado em'],
     SESSOES: ['TokenHash','Email','ExpiraEm','Revogada','CriadaEm'],
+    OPORTUNIDADES: ['ID oportunidade','Status','ID produto','Produto','Imagem','Loja / Fornecedor','Categoria','Bairro','Cidade','Contato','Telefone / WhatsApp','E-mail','Website / Catálogo','Endereço','CNPJ','Preço atual (R$)','Fornecedor atual','Preço achado (R$)','Quantidade','Unidade','Peso unitário (kg)','Frete (R$)','Link da loja','Observações','Chave','ID fornecedor aprovado','ID cotação aprovada','Criado em','Atualizado em'],
     COMPRAS: ['ID compra','Data','ID fornecedor','ID produto','Quantidade','Preço unitário (R$)','Preço total (R$)','Frete (R$)','Responsável','Número do pedido','Número da nota fiscal','Situação da entrega','Observações','ID cotação','Atualizado em','Unidade','Peso unitário (kg)']
   },
   QUOTE_STATUS: ['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'],
@@ -374,6 +375,9 @@ function apiCall(fn, args, token, painelToken) {
     excluirCotacao: excluirCotacao,
     alterarPreco: alterarPreco,
     salvarCompra: salvarCompra,
+    registrarOportunidade: registrarOportunidade,
+    aprovarOportunidade: aprovarOportunidade,
+    descartarOportunidade: descartarOportunidade,
     excluirCompra: excluirCompra,
     salvarConfiguracao: salvarConfiguracao,
     criarBackup: criarBackup,
@@ -738,6 +742,31 @@ function mapCompra_(o) {
   };
 }
 
+function mapOportunidade_(o) {
+  return {
+    id: str_(o['ID oportunidade']), status: str_(o['Status']) || 'Pendente',
+    produtoId: str_(o['ID produto']), produto: str_(o['Produto']), imagem: str_(o['Imagem']),
+    loja: str_(o['Loja / Fornecedor']), categoria: str_(o['Categoria']), bairro: str_(o['Bairro']), cidade: str_(o['Cidade']),
+    contato: str_(o['Contato']), telefone: str_(o['Telefone / WhatsApp']), email: str_(o['E-mail']),
+    site: str_(o['Website / Catálogo']), endereco: str_(o['Endereço']), cnpj: str_(o['CNPJ']),
+    precoAtual: num_(o['Preço atual (R$)']), fornecedorAtual: str_(o['Fornecedor atual']),
+    precoAchado: num_(o['Preço achado (R$)']), quantidade: num_(o['Quantidade']) || 1,
+    unidade: str_(o['Unidade']) || 'un', pesoUnitario: num_(o['Peso unitário (kg)']), frete: num_(o['Frete (R$)']),
+    link: str_(o['Link da loja']), observacoes: str_(o['Observações']), chave: str_(o['Chave']),
+    fornecedorAprovadoId: str_(o['ID fornecedor aprovado']), cotacaoAprovadaId: str_(o['ID cotação aprovada']),
+    criadoEm: dateTimeStr_(o['Criado em']), atualizadoEm: dateTimeStr_(o['Atualizado em'])
+  };
+}
+function oportunidades_() {
+  try { return objects_('OPORTUNIDADES').map(mapOportunidade_).filter(x => x.id); } catch (e) { return []; }
+}
+function ensureOportunidades_() {
+  const ss = ss_(); let sh = ss.getSheetByName('OPORTUNIDADES');
+  if (!sh) { sh = ss.insertSheet('OPORTUNIDADES'); sh.getRange(1,1,1,CFG.SHEETS.OPORTUNIDADES.length).setValues([CFG.SHEETS.OPORTUNIDADES]); }
+  return sh;
+}
+function normChave_(v){return str_(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+
 /* ------------------------------------------------------------------ */
 /* Bootstrap e indicadores                                              */
 /* ------------------------------------------------------------------ */
@@ -771,6 +800,7 @@ function getBootstrap() {
     historicoPrecos: objects_('HISTORICO_PRECOS').map(mapHistoricoPreco_).filter(x => x.id),
     historicoAcoes: objects_('HISTORICO_ACOES').map(mapEvento_).filter(x => x.id),
     compras: objects_('COMPRAS').map(mapCompra_).filter(x => x.id),
+    oportunidades: oportunidades_(),
     configuracoes: objects_('CONFIGURACOES').map(o => ({ chave: str_(o['Chave']), valor: str_(o['Valor']), descricao: str_(o['Descrição']) })),
     usuarios: user.perfil === 'ADMIN' ? objects_('USUARIOS').map(mapUsuario_) : []
   };
@@ -1404,6 +1434,87 @@ function salvarCompra(payload) {
   writeObject_('COMPRAS', row, 'ID compra', newId);
   logAction_(user, existing ? 'Editar' : 'Criar', 'COMPRAS', newId, existing || {}, row);
   return { ok: true, item: mapCompra_(row) };
+}
+
+function registrarOportunidade(payload) {
+  const user = requireRole_(['ADMIN']);
+  const p = payload || {};
+  ensureOportunidades_();
+  const products = objects_('PRODUTOS').map(mapProduto_);
+  const product = products.find(x => x.id === str_(p.produtoId)) || products.find(x => normChave_(x.nome) === normChave_(p.produto));
+  if (!product) throw new Error('Produto da oportunidade não encontrado nas cotações.');
+  const loja = safeText_(p.loja || p.fornecedor || p.nome, 200);
+  if (!loja) throw new Error('Informe a loja/fornecedor da oportunidade.');
+  const precoAtual = num_(p.precoAtual), precoAchado = num_(p.precoAchado);
+  if (!(precoAtual > 0) || !(precoAchado > 0)) throw new Error('Preços da oportunidade inválidos.');
+  if (!(precoAchado < precoAtual)) throw new Error('O preço achado precisa ser menor que o preço atual.');
+  const link = safeText_(p.link || p.linkLoja, 1000);
+  if (!link || !urlValid_(link)) throw new Error('Informe o link verificável da loja/produto.');
+  const chave = [product.id, normChave_(loja), round2_(precoAchado).toFixed(2), normChave_(link)].join('|');
+  const existente = oportunidades_().find(x => x.chave === chave);
+  if (existente) return { ok: true, duplicada: true, item: existente };
+  const id = nextId_('OPORTUNIDADES', 'OPO-', 3);
+  const row = {
+    'ID oportunidade': id, 'Status': 'Pendente', 'ID produto': product.id,
+    'Produto': safeText_(p.produto, 300) || product.nome,
+    'Imagem': safeText_(p.imagem, 1000) || product.imagem || '',
+    'Loja / Fornecedor': loja, 'Categoria': safeText_(p.categoria, 200) || product.categoria || '',
+    'Bairro': safeText_(p.bairro, 120), 'Cidade': safeText_(p.cidade, 120) || 'Recife/PE',
+    'Contato': safeText_(p.contato, 200), 'Telefone / WhatsApp': safeText_(p.telefone || p.whatsapp, 100),
+    'E-mail': safeText_(p.email, 200), 'Website / Catálogo': safeText_(p.site, 500),
+    'Endereço': safeText_(p.endereco, 500), 'CNPJ': cnpjDigits_(p.cnpj),
+    'Preço atual (R$)': round2_(precoAtual), 'Fornecedor atual': safeText_(p.fornecedorAtual, 200),
+    'Preço achado (R$)': round2_(precoAchado), 'Quantidade': num_(p.quantidade) || 1,
+    'Unidade': safeText_(p.unidade, 30) || product.unidade || 'un',
+    'Peso unitário (kg)': num_(p.pesoUnitario) || '', 'Frete (R$)': round2_(num_(p.frete)),
+    'Link da loja': link, 'Observações': safeText_(p.observacoes, 2000), 'Chave': chave,
+    'ID fornecedor aprovado': '', 'ID cotação aprovada': '', 'Criado em': now_(), 'Atualizado em': now_()
+  };
+  appendObject_('OPORTUNIDADES', row);
+  logAction_(user, 'Registrar oportunidade', 'OPORTUNIDADES', id, {}, row);
+  return { ok: true, duplicada: false, item: mapOportunidade_(row) };
+}
+
+function aprovarOportunidade(id) {
+  const user = requireRole_(['ADMIN']);
+  ensureOportunidades_();
+  const obj = objects_('OPORTUNIDADES').find(x => str_(x['ID oportunidade']) === str_(id));
+  if (!obj) throw new Error('Oportunidade não encontrada.');
+  const op = mapOportunidade_(obj);
+  if (normChave_(op.status) !== 'pendente') throw new Error('Esta oportunidade já foi ' + op.status.toLowerCase() + '.');
+  const suppliers = objects_('FORNECEDORES').map(mapFornecedor_);
+  let supplier = (op.cnpj && suppliers.find(x => cnpjDigits_(x.cnpj) === op.cnpj)) || suppliers.find(x => normChave_(x.nome) === normChave_(op.loja));
+  if (!supplier) {
+    supplier = salvarFornecedor({
+      nome: op.loja, categoria: op.categoria, contato: op.contato, telefone: op.telefone,
+      email: op.email, site: op.site || op.link, endereco: op.endereco, cnpj: op.cnpj,
+      observacoes: 'Cadastrado a partir de oportunidade aprovada (' + op.id + '). ' + op.observacoes, status: 'Ativo'
+    }).item;
+  }
+  const quote = salvarCotacao({
+    produtoId: op.produtoId, fornecedorId: supplier.id, quantidade: op.quantidade || 1,
+    unidade: op.unidade, pesoUnitario: op.pesoUnitario, precoUnitario: op.precoAchado,
+    frete: op.frete || 0, data: today_(), status: 'Recebida', linkProposta: op.link,
+    observacoes: 'Oportunidade aprovada ' + op.id + ' — preço achado na pesquisa (' + op.loja + (op.bairro ? ', ' + op.bairro : '') + ').',
+    motivoEscolha: 'Mais barato que ' + (op.fornecedorAtual || 'a cotação atual') + ' na pesquisa de fornecedores.'
+  }).item;
+  obj['Status'] = 'Aprovada'; obj['ID fornecedor aprovado'] = supplier.id; obj['ID cotação aprovada'] = quote.id; obj['Atualizado em'] = now_();
+  writeObject_('OPORTUNIDADES', obj, 'ID oportunidade', op.id);
+  logAction_(user, 'Aprovar oportunidade', 'OPORTUNIDADES', op.id, op, mapOportunidade_(obj));
+  return { ok: true, item: mapOportunidade_(obj), fornecedor: supplier, cotacao: quote };
+}
+
+function descartarOportunidade(id) {
+  const user = requireRole_(['ADMIN']);
+  ensureOportunidades_();
+  const obj = objects_('OPORTUNIDADES').find(x => str_(x['ID oportunidade']) === str_(id));
+  if (!obj) throw new Error('Oportunidade não encontrada.');
+  const op = mapOportunidade_(obj);
+  if (normChave_(op.status) !== 'pendente') throw new Error('Esta oportunidade já foi ' + op.status.toLowerCase() + '.');
+  obj['Status'] = 'Descartada'; obj['Atualizado em'] = now_();
+  writeObject_('OPORTUNIDADES', obj, 'ID oportunidade', op.id);
+  logAction_(user, 'Descartar oportunidade', 'OPORTUNIDADES', op.id, op, mapOportunidade_(obj));
+  return { ok: true, item: mapOportunidade_(obj) };
 }
 
 function salvarUsuario(payload) {

@@ -440,6 +440,34 @@
     .desc-alt{color:#15803d;font-weight:800;font-size:12px;margin-top:4px}
     @media (max-width:900px){.relat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media (max-width:560px){.relat-grid{grid-template-columns:minmax(0,1fr)}}
+    /* ---- Oportunidade de Fornecedores (prévia aprovada 24/12/2026) ---- */
+    .nav-badge{margin-left:auto;background:#dc2626;color:#fff;font-size:11px;font-weight:950;min-width:22px;height:22px;border-radius:999px;display:inline-grid;place-items:center;padding:0 6px}
+    .opo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:100%}
+    .opo-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);min-width:0}
+    .opo-top{display:flex;gap:16px;align-items:flex-start;min-width:0}
+    .opo-img{width:96px;height:96px;flex:0 0 96px;border-radius:16px;object-fit:cover;background:#eef3f8;display:grid;place-items:center;font-size:38px;overflow:hidden}
+    .opo-img img{width:100%;height:100%;object-fit:cover}
+    .opo-loja{font-size:18px;font-weight:950;color:var(--navy);line-height:1.2}
+    .opo-local{color:var(--muted);font-size:13px;margin-top:3px}
+    .opo-prod{font-weight:900;color:var(--text);margin-top:10px;font-size:15px}
+    .opo-precos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+    .opo-preco{border-radius:14px;padding:14px;background:#f3f6fa}
+    .opo-preco.achado{background:#dcfce7}
+    .opo-preco span{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+    .opo-preco b{display:block;font-size:24px;color:var(--navy);margin-top:3px}
+    .opo-preco.achado b{color:#15803d}
+    .opo-eco{display:inline-block;background:#16a34a;color:#fff;font-weight:950;border-radius:999px;padding:7px 14px;font-size:13px}
+    .opo-meta{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.55;overflow-wrap:anywhere}
+    .opo-meta a{color:var(--blue);font-weight:900;text-decoration:none}
+    .opo-meta a:hover{text-decoration:underline}
+    .opo-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .opo-aprovar{flex:1 1 160px;border:0;border-radius:13px;background:#16a34a;color:#fff;font-size:16px;font-weight:950;padding:15px;cursor:pointer;font-family:inherit}
+    .opo-aprovar:hover{background:#15803d}
+    .opo-descartar{flex:0 1 140px;border:1px solid var(--line);border-radius:13px;background:#fff;color:#b91c1c;font-size:15px;font-weight:900;padding:15px;cursor:pointer;font-family:inherit}
+    .opo-whats{display:inline-flex;align-items:center;gap:7px;background:#25d366;color:#fff!important;border-radius:999px;padding:8px 15px;font-weight:950!important;margin-top:8px}
+    .opo-whats:hover{background:#1eb85a;text-decoration:none!important}
+    @media (max-width:1000px){.opo-grid{grid-template-columns:minmax(0,1fr)}}
+    @media (max-width:560px){.opo-top{flex-direction:column}.opo-precos{grid-template-columns:minmax(0,1fr)}}
     /* ---- Visão Geral Prévia A aprovada (24/12/2026): SOMENTE esta tela (.visaoA) ---- */
     .visaoA{max-width:100%;min-width:0}
     .visaoA .panel{border-radius:18px;padding:20px;display:flex;flex-direction:column;height:100%;box-sizing:border-box}
@@ -744,6 +772,7 @@
         <div class="nav-sep"></div>
         <button class="nav-item" data-view="atividades" onclick="app.setView('atividades')"><span class="ico">🕘</span> Histórico de Atividades</button>
         <button class="nav-item" data-view="relatorios" onclick="app.setView('relatorios')"><span class="ico">📊</span> Relatórios</button>
+        <button class="nav-item" data-view="oportunidades" onclick="app.setView('oportunidades')"><span class="ico">★</span> Oportunidade de Fornecedores <span class="nav-badge hidden" id="opoBadge">0</span></button>
         <button class="nav-item" id="navConfig" data-view="configuracoes" onclick="app.setView('configuracoes')"><span class="ico">⚙</span> Configurações</button>
       </nav>
       <div class="sidebar-foot">
@@ -801,6 +830,7 @@
       precos: ['Histórico de Preços','Valores antigos, valores atuais e responsáveis'],
       compras: ['Compras','Pedidos realizados, notas fiscais e entregas'],
       atividades: ['Histórico de Atividades','Auditoria das alterações do sistema'],
+      oportunidades: ['Oportunidade de Fornecedores','Preços menores achados na pesquisa, aguardando sua aprovação'],
       relatorios: ['Relatórios','Escolha um relatório: comparar, histórico, gerar compra, economia, indicadores e pedir desconto'],
       usuarios: ['Gestão de Usuários','Aprovação de cadastros, permissões e bloqueios'],
       configuracoes: ['Configurações','Parâmetros do sistema e backup']
@@ -1052,11 +1082,13 @@
       $('#userChip').innerHTML = state.user ? '<div class="avatar">'+esc(initial(state.user.nome||state.user.email))+'</div><div class="who"><b>'+esc(state.user.nome||state.user.email)+'</b><span>'+esc(roleLabel(state.user.perfil))+'</span></div>' : '';
       $('#navConfig').classList.toggle('hidden', !state.isAdmin);
       $$('.nav-item').forEach(b=>b.classList.toggle('active', b.getAttribute('data-view')===state.view));
+      const opoPend=((state.data&&state.data.oportunidades)||[]).filter(o=>norm(o.status)==='pendente').length;
+      const opoBadge=$('#opoBadge'); if(opoBadge){ opoBadge.textContent=opoPend; opoBadge.classList.toggle('hidden',!opoPend); }
       $('#syncText').textContent = state.meta ? 'Atualizado '+String(state.meta.serverTime||'').slice(11,16) : 'Conectado';
       const fn = ({
         visao:renderVisao, fornecedores:renderFornecedores, produtos:renderProdutos,
         cotacoes:renderCotacoes, precos:renderPrecos,
-        compras:renderCompras, atividades:renderAtividades, relatorios:renderRelatorios,
+        compras:renderCompras, atividades:renderAtividades, relatorios:renderRelatorios, oportunidades:renderOportunidades,
         usuarios:renderUsuarios, configuracoes:renderConfiguracoes
       })[state.view] || renderVisao;
       $('#content').innerHTML = fn();
@@ -1531,6 +1563,45 @@
     }
 
 
+    /* ------------------------------ oportunidade de fornecedores ------------------------------ */
+    function whatsappLink(o){
+      let tel=String(o.telefone||'').replace(/\D/g,'');
+      if(tel.length===11&&tel[2]==='9') tel='55'+tel;
+      if(!(tel.length===13&&tel[4]==='9')) return '';
+      const msg='Olá, '+o.loja+'! Vi o produto '+o.produto+' por '+money(o.precoAchado)+' e tenho interesse. Pode me passar mais informações sobre disponibilidade e entrega?';
+      return 'https://wa.me/'+tel+'?text='+encodeURIComponent(msg);
+    }
+    function renderOportunidades(){
+      const lista=((state.data&&state.data.oportunidades)||[]).filter(o=>norm(o.status)==='pendente')
+        .sort((a,b)=>String(b.criadoEm||'').localeCompare(String(a.criadoEm||'')));
+      const head=pageHead('Oportunidade de Fornecedores','A pesquisa achou preço menor. Nada entra no seu cadastro sem você aprovar.','');
+      if(!lista.length) return head+empty('★','Nenhuma oportunidade aguardando','Quando a pesquisa de segunda, quarta e sexta achar um preço menor comprovado, ele aparece aqui para você aprovar ou descartar.');
+      const cards=lista.map(o=>{
+        const prod=byId(state.data.produtos,o.produtoId);
+        const img=productImageUrl(o.imagem||(prod&&prod.imagem),400);
+        const eco=(Number(o.precoAtual)||0)-(Number(o.precoAchado)||0);
+        const pct=o.precoAtual?Math.round(eco/o.precoAtual*1000)/10:0;
+        const whats=whatsappLink(o);
+        const contato=o.contato?esc(o.contato):'';
+        return '<article class="opo-card"><div class="opo-top"><div class="opo-img">'+(img?'<img loading="lazy" src="'+escAttr(img)+'" alt="'+escAttr(o.produto)+'" onerror="this.remove()">':'📦')+'</div><div style="min-width:0"><div class="opo-loja">'+esc(o.loja)+'</div><div class="opo-local">'+esc([o.bairro,o.cidade].filter(Boolean).join(' · ')||'Recife/PE')+'</div><div class="opo-prod">'+esc(o.produto)+'</div></div></div>'
+          +'<div class="opo-precos"><div class="opo-preco"><span>Seu preço atual'+(o.fornecedorAtual?' · '+esc(o.fornecedorAtual):'')+'</span><b>'+money(o.precoAtual)+'</b><span>por '+esc(o.unidade||'un')+'</span></div>'
+          +'<div class="opo-preco achado"><span>Preço achado</span><b>'+money(o.precoAchado)+'</b><span>por '+esc(o.unidade||'un')+(o.quantidade?' · qtd. '+number(o.quantidade):'')+'</span></div></div>'
+          +'<span class="opo-eco">Economiza '+money(eco)+'/'+esc(o.unidade||'un')+' · '+number(pct)+'%</span>'
+          +'<div class="opo-meta">'
+          +(o.link?'<a href="'+escAttr(o.link)+'" target="_blank" rel="noopener">Ver na loja ↗</a>':'')
+          +(contato?'<br>Contato: '+contato:'')
+          +(o.telefone?'<br>Telefone/WhatsApp: '+esc(o.telefone):'')
+          +(whats?'<br><a class="opo-whats" href="'+escAttr(whats)+'" target="_blank" rel="noopener">💬 Falar no WhatsApp da loja</a>':'')
+          +(o.email?'<br>E-mail: '+esc(o.email):'')
+          +(o.endereco?'<br>'+esc(o.endereco):'')
+          +(o.observacoes?'<br>'+esc(o.observacoes):'')
+          +'<br><span class="small">Achado em '+esc(dateTimeBR(o.criadoEm))+'</span></div>'
+          +'<div class="opo-acoes"><button type="button" class="opo-aprovar" onclick="app.aprovarOportunidade(\''+jsq(o.id)+'\')">✓ APROVADO</button>'
+          +'<button type="button" class="opo-descartar" onclick="app.descartarOportunidade(\''+jsq(o.id)+'\')">Descartar</button></div></article>';
+      }).join('');
+      return head+'<div class="opo-grid">'+cards+'</div>';
+    }
+
     /* ------------------------------ relatórios: menu único (prévias aprovadas 24/12/2026) ------------------------------ */
     const RELATORIOS=[
       {id:'comparar',icone:'⚖',cor:'#2563eb',nome:'Comparar fornecedor',desc:'O mais barato + diferença em %'},
@@ -1978,6 +2049,22 @@
       voltarRelatorios(){ state.relatorioAberto=''; render(); },
       descontoSetPeriodo(p){ state.descontoPeriodo=p; state.descontoSelecionado=''; render(); },
       descontoSelecionar(k){ state.descontoSelecionado=k; render(); },
+      async aprovarOportunidade(id){
+        if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
+        if(!confirm('Aprovar esta oportunidade? O fornecedor entra em Fornecedores e a cotação dele fica registrada.')) return;
+        setBusy(true);
+        try{ const r=await api('aprovarOportunidade',id); if(!r||!r.ok) throw new Error((r&&r.error)||'Não foi possível aprovar.');
+          await loadData(false); state.view='oportunidades'; render(); toast('Aprovado! Fornecedor cadastrado e cotação registrada.','success');
+        }catch(e){ toast(e.message||String(e),'error'); } finally{ setBusy(false); }
+      },
+      async descartarOportunidade(id){
+        if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
+        if(!confirm('Descartar esta oportunidade? Ela sai da lista e não volta na próxima pesquisa.')) return;
+        setBusy(true);
+        try{ const r=await api('descartarOportunidade',id); if(!r||!r.ok) throw new Error((r&&r.error)||'Não foi possível descartar.');
+          await loadData(false); render(); toast('Oportunidade descartada.','success');
+        }catch(e){ toast(e.message||String(e),'error'); } finally{ setBusy(false); }
+      },
       setComparison(value){ state.filters.comparacaoProduto=value; render(); },
       setComparisonSort(value){ state.filters.comparacaoSort=value; render(); },
       gerarCompra(id){
