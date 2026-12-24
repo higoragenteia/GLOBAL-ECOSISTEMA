@@ -198,6 +198,29 @@
     @keyframes rankGrow{to{width:var(--w)}}
     @keyframes trophyBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
     @media (prefers-reduced-motion:reduce){.rank-row,.rank-fill,.rank-trophy,.rank-row.top1 .rank-pos{animation:none;opacity:1;transform:none}.rank-fill{width:var(--w)}}
+    .table.compare-rank{min-width:0;width:100%;table-layout:fixed}
+    .compare-rank th,.compare-rank td{padding:10px 8px;white-space:normal;overflow-wrap:anywhere}
+    .compare-rank th:nth-child(1),.compare-rank td:nth-child(1){width:9%}
+    .compare-rank th:nth-child(2),.compare-rank td:nth-child(2){width:24%}
+    .compare-rank th:nth-child(3),.compare-rank td:nth-child(3){width:13%}
+    .compare-rank th:nth-child(4),.compare-rank td:nth-child(4){width:14%}
+    .compare-rank th:nth-child(5),.compare-rank td:nth-child(5){width:15%}
+    .compare-rank th:nth-child(6),.compare-rank td:nth-child(6){width:13%}
+    .compare-rank th:nth-child(7),.compare-rank td:nth-child(7){width:12%}
+    .compare-rank .num{white-space:normal;overflow-wrap:anywhere}
+    .compare-rank .badge{white-space:normal;text-align:center}
+    .compare-rank tbody tr{opacity:0;transform:translateY(8px);animation:rankIn .5s ease forwards;animation-delay:calc(var(--i,0)*70ms)}
+    .compare-rank tbody tr.top1{background:linear-gradient(90deg,#fff7dd,#f2fbf6);box-shadow:inset 3px 0 0 #d4af37}
+    .compare-rank tbody tr.top2{background:linear-gradient(90deg,#f4f6f8,#fff)}
+    .compare-rank tbody tr.top3{background:linear-gradient(90deg,#fdf1e7,#fff)}
+    .compare-pos{width:38px;min-height:38px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#eef3f7;font-weight:900;color:var(--navy);line-height:1}
+    .compare-pos .medalha{font-size:17px}
+    .compare-pos .posnum{font-size:9px;margin-top:1px}
+    .compare-rank tr.top1 .compare-pos{background:#ffe9a8;animation:trophyBounce 1.6s ease-in-out infinite}
+    .compare-rank tr.top2 .compare-pos{background:#e3e9ee}
+    .compare-rank tr.top3 .compare-pos{background:#f6ddc6}
+    @media (max-width:560px){.compare-rank th,.compare-rank td{padding:8px 5px;font-size:11px}.compare-pos{width:32px;min-height:32px}.compare-pos .medalha{font-size:15px}}
+    @media (prefers-reduced-motion:reduce){.compare-rank tbody tr,.compare-rank tr.top1 .compare-pos{animation:none;opacity:1;transform:none}}
 
     .badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.2px;white-space:nowrap}
     .badge.ok{background:var(--green-bg);color:var(--green)}
@@ -1868,7 +1891,7 @@
       /* 1) comparar fornecedor automaticamente */
       let bloco1;
       if(!withOffers.length){
-        bloco1=panel('Comparar fornecedor','Ranking por produto, com o mais barato destacado',empty('⚖','Nenhuma cotação registrada','Registre cotações de um mesmo produto com fornecedores diferentes.',state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''));
+        bloco1=panel('🏆 Comparar fornecedor','Ranking por produto, com o mais barato destacado',empty('⚖','Nenhuma cotação registrada','Registre cotações de um mesmo produto com fornecedores diferentes.',state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''));
       } else {
         if(!state.filters.inteligenciaProduto || !withOffers.some(x=>x.id===state.filters.inteligenciaProduto)) state.filters.inteligenciaProduto=withOffers[0].id;
         const pid=state.filters.inteligenciaProduto;
@@ -1877,11 +1900,12 @@
         const rows=offers.map((o,i)=>{
           const unit=Number(o.precoUnitario)||0;
           const diff=best?((unit-best)/best*100):0;
-          return '<tr'+(i===0?' style="background:#f2fbf6"':'')+'><td><b>'+(i+1)+'º</b></td><td><div class="main-cell">'+esc(fm[o.fornecedorId]||o.fornecedorId)+'</div><div class="small">'+esc(o.id)+' · '+esc(dateBR(o.data))+'</div></td><td class="num">'+esc(number(o.quantidade))+' '+esc(o.unidade==='kg/un'?'un × '+number(o.pesoUnitario||0)+' kg':(o.unidade||''))+'</td><td class="num" style="font-weight:900;'+(i===0?'color:var(--green)':'')+'">'+money(o.precoUnitario)+'</td><td class="num">'+money(o.total)+'</td><td>'+(i===0?'<span class="badge ok">★ MAIS BARATO</span>':'<span class="muted">+'+number(diff)+'%</span>')+'</td><td>'+badge(o.status)+'</td></tr>';
+          const medalhas=['🥇','🥈','🥉'];
+          return '<tr class="'+(i<3?'top'+(i+1):'')+'" style="--i:'+i+'"><td><span class="compare-pos" title="'+(i+1)+'º lugar">'+(medalhas[i]?'<span class="medalha">'+medalhas[i]+'</span><span class="posnum">'+(i+1)+'º</span>':'<b>'+(i+1)+'º</b>')+'</span></td><td><div class="main-cell">'+(i===0?'<span class="rank-trophy">🏆</span> ':'')+esc(fm[o.fornecedorId]||o.fornecedorId)+'</div><div class="small">'+esc(o.id)+' · '+esc(dateBR(o.data))+'</div></td><td class="num">'+esc(number(o.quantidade))+' '+esc(o.unidade==='kg/un'?'un × '+number(o.pesoUnitario||0)+' kg':(o.unidade||''))+'</td><td class="num" style="font-weight:900;'+(i===0?'color:var(--green)':'')+'">'+money(o.precoUnitario)+'</td><td class="num">'+money(o.total)+'</td><td>'+(i===0?'<span class="badge ok">★ MAIS BARATO</span>':'<span class="muted">+'+number(diff)+'%</span>')+'</td><td>'+badge(o.status)+'</td></tr>';
         }).join('');
-        bloco1=panel('Comparar fornecedor','Última oferta de cada fornecedor para o produto, ranking pelo preço unitário (a quantidade de cada cotação não muda a ordem)',
+        bloco1=panel('🏆 Comparar fornecedor','Última oferta de cada fornecedor para o produto, ranking pelo preço unitário (a quantidade de cada cotação não muda a ordem)',
           '<div class="toolbar">'+intelProductSelect('inteligenciaProduto',withOffers,pid)+'</div><div style="margin-bottom:12px">'+productCell(byId(prods,pid),pid)+'</div>'+
-          (offers.length?'<div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Qtd cotada</th><th class="num">Unitário</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
+          (offers.length?'<div class="table-wrap"><table class="table compare-rank"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Qtd cotada</th><th class="num">Unitário</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
       }
 
       /* 2) histórico de preço por produto com gráfico */
