@@ -2338,18 +2338,33 @@
       if(document.getElementById('forn7Overlay')) return true;
       return false;
     }
-    function reloadFresh(fp){
+    function markApplied(fp){
       try{ sessionStorage.setItem(KEY,fp); }catch(e){}
+      try{ localStorage.setItem(KEY,fp); }catch(e){}
+    }
+    function appliedVersion(){
+      try{ return sessionStorage.getItem(KEY) || localStorage.getItem(KEY); }catch(e){ return null; }
+    }
+    function reloadFresh(fp){
+      markApplied(fp);
       location.replace(location.pathname+'?atualizado='+Date.now());
     }
     function showToast(fp){
       if(toastShown || !document.body) return;
+      if(appliedVersion()===fp) return;
       toastShown=true;
       var b=document.createElement('button');
       b.type='button';
       b.textContent='Nova versão disponível — toque para atualizar';
       b.setAttribute('style','position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0b2239;color:#fff;border:1px solid #c8a24a;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer');
-      b.onclick=function(){ reloadFresh(fp); };
+      b.onclick=function(){
+        /* Clicou: a mensagem some na hora e essa versão fica registrada
+           como aplicada, para não reaparecer depois do recarregamento. */
+        markApplied(fp);
+        if(b.parentNode) b.parentNode.removeChild(b);
+        toastShown=false;
+        reloadFresh(fp);
+      };
       document.body.appendChild(b);
     }
     function check(){
@@ -2363,9 +2378,9 @@
           if(!html) return;
           var fp=fingerprintFromText(html);
           if(fp===fingerprintFromDom()) return;
-          var tried=null;
-          try{ tried=sessionStorage.getItem(KEY); }catch(e){}
-          if(tried===fp || busy()){ showToast(fp); return; }
+          /* Versão já aplicada/dispensada pelo clique: não mostrar de novo. */
+          if(appliedVersion()===fp) return;
+          if(busy()){ showToast(fp); return; }
           reloadFresh(fp);
         })
         .catch(function(){ checking=false; });
