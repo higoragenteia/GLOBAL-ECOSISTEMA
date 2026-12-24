@@ -409,6 +409,176 @@
     @media (max-width:640px){
       input,select,textarea,.auth-field input{font-size:16px!important}
     }
+    /* ---- Modelo 7 Zebra Forte Alto Contraste 3D: SOMENTE tela Fornecedores (.forn7) ---- */
+    .forn7{--f7-red:#e11d2e;max-width:100%}
+    .forn7-head{
+      background:linear-gradient(180deg,#3a3f46 0%,#17191d 38%,#050607 100%);
+      border:1px solid #000;border-bottom:5px solid var(--f7-red);border-radius:14px;
+      box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -14px 24px rgba(0,0,0,.55);
+      color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;
+    }
+    .forn7-head h2{margin:0;font-size:30px;font-weight:950;letter-spacing:-.8px;line-height:1;text-shadow:0 2px 0 #000,0 4px 14px rgba(0,0,0,.6)}
+    .forn7-head p{margin:6px 0 0;color:#c9ced6;font-size:13px;font-weight:600}
+    .forn7-head .forn7-head-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+    .forn7 .btn{
+      border:1.5px solid #111827;border-radius:10px;font-weight:900;font-size:12.5px;padding:9px 14px;
+      background:linear-gradient(180deg,#ffffff,#e5e9ee);color:#111827;
+      box-shadow:0 4px 0 #8b96a3,0 8px 16px rgba(0,0,0,.18),inset 0 1px 0 #fff;
+      transition:transform .08s ease,box-shadow .08s ease;
+    }
+    .forn7 .btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 #8b96a3,0 12px 20px rgba(0,0,0,.20),inset 0 1px 0 #fff;background:linear-gradient(180deg,#ffffff,#eef2f6)}
+    .forn7 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8b96a3,0 3px 8px rgba(0,0,0,.18)}
+    .forn7 .btn.primary{background:linear-gradient(180deg,#3a3f46,#050607);border-color:#000;color:#fff;box-shadow:0 4px 0 var(--f7-red),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+    .forn7 .btn.primary:hover{background:linear-gradient(180deg,#454b54,#0b0d10);box-shadow:0 5px 0 var(--f7-red),0 14px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+    .forn7 .btn.primary:active{box-shadow:0 1px 0 var(--f7-red),0 4px 10px rgba(0,0,0,.3)}
+    .forn7 .btn.danger{background:linear-gradient(180deg,#ffe4e6,#fecdd3);border-color:#fda4af;color:#be123c;box-shadow:0 4px 0 #e11d48,0 8px 16px rgba(225,29,72,.18),inset 0 1px 0 #fff}
+    .forn7 .btn.danger:hover{background:linear-gradient(180deg,#fff1f2,#ffe4e6);box-shadow:0 5px 0 #e11d48,0 12px 20px rgba(225,29,72,.22),inset 0 1px 0 #fff}
+    .forn7 .btn.danger:active{box-shadow:0 1px 0 #e11d48,0 3px 8px rgba(225,29,72,.18)}
+    .forn7 .btn.sm{padding:7px 11px;font-size:12px;border-radius:9px}
+    .forn7-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}
+    .forn7-toolbar .grow{flex:1 1 260px;min-width:0}
+    .forn7-field{
+      width:100%;height:100%;min-height:44px;border:1.5px solid #9aa7b4;border-radius:10px;background:#fff;
+      padding:10px 13px;font-size:14px;font-weight:600;color:#111827;outline:none;
+      box-shadow:inset 0 2px 5px rgba(0,0,0,.10),0 2px 0 #d5dce3;
+    }
+    .forn7-field:focus{border-color:#111827;box-shadow:inset 0 2px 5px rgba(0,0,0,.10),0 0 0 3px rgba(225,29,46,.18)}
+    select.forn7-field{width:auto;font-weight:900;cursor:pointer}
+    .forn7-hint{
+      background:linear-gradient(180deg,#fff8d6,#ffedb0);border:1.5px solid #e8b90f;border-radius:10px;
+      color:#6b4e00;font-weight:900;font-size:14px;text-align:center;padding:11px 14px;margin-bottom:14px;
+      box-shadow:0 4px 0 #d9a80a,0 10px 20px rgba(180,130,0,.16),inset 0 1px 0 #fff;
+    }
+    .forn7-wrap{overflow:visible;border:0;background:transparent}
+    .forn7-table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0 9px}
+    .forn7-table th{
+      background:linear-gradient(180deg,#2b2f36,#050607);color:#fff;text-align:left;position:static;
+      font-size:11.5px;font-weight:950;letter-spacing:1px;text-transform:uppercase;padding:12px 14px;
+      border-top:1px solid #000;border-bottom:3px solid var(--f7-red);white-space:nowrap;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    .forn7-table th:first-child{border-radius:10px 0 0 10px;border-left:1px solid #000}
+    .forn7-table th:last-child{border-radius:0 10px 10px 0;border-right:1px solid #000;text-align:right}
+    .forn7-table th:nth-child(1){width:30%}.forn7-table th:nth-child(2){width:17%}
+    .forn7-table th:nth-child(3){width:15%}.forn7-table th:nth-child(4){width:17%}
+    .forn7-table th:nth-child(5){width:9%}.forn7-table th:nth-child(6){width:12%}
+    .forn7-table tbody tr{cursor:pointer}
+    .forn7-table td{
+      background:linear-gradient(180deg,#ffffff,#f2f4f7);color:#111827;font-size:13.5px;font-weight:600;
+      padding:13px 14px;vertical-align:middle;overflow-wrap:anywhere;
+      border-top:1px solid #cfd6de;border-bottom:2px solid #aeb9c4;
+      box-shadow:inset 0 1px 0 #fff,0 6px 14px rgba(15,23,42,.12);
+    }
+    .forn7-table tbody tr:nth-child(even) td{background:linear-gradient(180deg,#eef1f5,#dde3ea)}
+    .forn7-table td:first-child{border-left:1px solid #cfd6de;border-radius:12px 0 0 12px}
+    .forn7-table td:last-child{border-right:1px solid #cfd6de;border-radius:0 12px 12px 0;text-align:right;white-space:nowrap}
+    .forn7-table tbody tr:hover td{filter:brightness(1.03)}
+    .forn7-table tbody tr:hover td:first-child{box-shadow:inset 5px 0 0 var(--f7-red),inset 0 1px 0 #fff,0 8px 18px rgba(15,23,42,.16)}
+    .forn7-nome{font-size:17px;font-weight:950;letter-spacing:-.3px;color:#050607;line-height:1.2;display:flex;align-items:flex-start;gap:8px}
+    .forn7-nome .forn7-info-ico{
+      flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;margin-top:1px;
+      background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;font-size:13px;font-weight:950;font-style:italic;
+      box-shadow:0 3px 0 #1e3a8a,0 5px 10px rgba(29,78,216,.35),inset 0 1px 0 rgba(255,255,255,.5);
+    }
+    .forn7-cat-linha{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px}
+    .forn7-cat{
+      display:inline-flex;align-items:center;color:#fff;font-size:13px;font-weight:950;letter-spacing:.4px;
+      text-transform:uppercase;padding:5px 13px;border-radius:999px;line-height:1.25;
+      text-shadow:0 1px 2px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.25);
+    }
+    .forn7-codigo{font-size:11.5px;font-weight:700;color:#7a8794;letter-spacing:.4px}
+    .forn7-small{font-size:11.5px;color:#5b6b7a;font-weight:600;margin-top:3px}
+    .forn7-status{
+      display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+      font-size:12.5px;font-weight:950;white-space:nowrap;border:1px solid rgba(0,0,0,.15);
+      box-shadow:0 3px 0 rgba(0,0,0,.28),0 6px 12px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.65);
+    }
+    .forn7-status .dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:inset 0 -1px 2px rgba(0,0,0,.4)}
+    .forn7-status.ativo{background:linear-gradient(180deg,#d1fae5,#a7f3c9);color:#047857}
+    .forn7-status.inativo{background:linear-gradient(180deg,#e5e7eb,#cbd5e1);color:#475569}
+    .forn7-table td.actions .btn{margin:2px 0 2px 6px}
+    .forn7 .empty{background:#fff;border:1.5px solid #cfd6de;border-radius:14px;box-shadow:0 8px 20px rgba(15,23,42,.10)}
+    /* caixinha do fornecedor */
+    .forn7-overlay{
+      position:fixed;inset:0;background:rgba(3,6,10,.62);z-index:300;display:flex;
+      align-items:flex-start;justify-content:center;padding:26px 14px;overflow:auto;backdrop-filter:blur(2px);
+    }
+    .forn7-box{
+      background:#fff;border-radius:18px;width:min(760px,100%);overflow:hidden;
+      box-shadow:0 34px 90px rgba(0,0,0,.55),0 8px 0 rgba(0,0,0,.25);animation:pop .18s ease;
+    }
+    .forn7-box-head{
+      background:linear-gradient(180deg,#3a3f46 0%,#17191d 42%,#050607 100%);color:#fff;
+      border-bottom:5px solid var(--f7-red,#e11d2e);padding:20px 22px 16px;position:relative;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    .forn7-box-head h3{margin:0 110px 0 0;font-size:25px;font-weight:950;letter-spacing:-.5px;line-height:1.15;text-shadow:0 2px 0 #000}
+    .forn7-box-head .forn7-cat-linha{margin-top:10px}
+    .forn7-box-head .forn7-codigo{color:#aeb6c2}
+    .forn7-box-status{position:absolute;top:18px;right:20px}
+    .forn7-box-x{
+      position:absolute;right:20px;bottom:14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+      background:linear-gradient(180deg,#4b515a,#22262c);color:#fff;font-size:18px;font-weight:900;line-height:1;
+      box-shadow:0 3px 0 #000,inset 0 1px 0 rgba(255,255,255,.4);cursor:pointer;
+    }
+    .forn7-box-x:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+    .forn7-box-body{padding:20px 22px 6px}
+    .forn7-box-body h4{margin:0 0 8px;color:#c8102e;font-size:13px;font-weight:950;letter-spacing:1px;text-transform:uppercase}
+    .forn7-box-body .forn7-vende{margin:0 0 14px;font-size:15.5px;line-height:1.55;color:#111827;font-weight:600}
+    .forn7-linhas{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+    .forn7-linhas li{font-size:13.5px;font-weight:700;color:#1f2937;padding-left:20px;position:relative;line-height:1.4;overflow-wrap:anywhere}
+    .forn7-linhas li:before{content:"✓";position:absolute;left:0;color:#047857;font-weight:950}
+    .forn7-site{
+      display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,#eff6ff,#dbeafe);
+      border:1.5px solid #60a5fa;border-radius:12px;padding:12px 14px;margin:0 0 18px;
+      box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(37,99,235,.14);
+    }
+    .forn7-site b{color:#1e40af;font-size:14px}
+    .forn7-site .forn7-site-url{color:#1d4ed8;font-weight:900;font-size:15px;overflow-wrap:anywhere}
+    .forn7-site .forn7-abrir{
+      margin-left:auto;text-decoration:none;color:#fff;font-weight:950;font-size:13.5px;padding:10px 18px;border-radius:10px;
+      background:linear-gradient(180deg,#3b82f6,#1d4ed8);border:1px solid #1e3a8a;
+      box-shadow:0 4px 0 #1e3a8a,0 8px 16px rgba(29,78,216,.30),inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    .forn7-site .forn7-abrir:active{transform:translateY(3px);box-shadow:0 1px 0 #1e3a8a}
+    .forn7-cadastro{display:grid;grid-template-columns:150px minmax(0,1fr);gap:7px 14px;margin:0 0 14px;font-size:14.5px}
+    .forn7-cadastro dt{font-weight:900;color:#5b6b7a}
+    .forn7-cadastro dd{margin:0;font-weight:700;color:#111827;overflow-wrap:anywhere}
+    .forn7-box-foot{display:flex;gap:12px;flex-wrap:wrap;padding:16px 22px 20px;border-top:1px solid #e2e8f0}
+    .forn7-box-foot .btn{flex:1 1 140px;justify-content:center;padding:13px 16px;font-size:14.5px;border-radius:11px}
+    .forn7-box-foot .forn7-fechar{margin-left:auto}
+    @media (max-width:820px){
+      .forn7-head h2{font-size:24px}
+      select.forn7-field{flex:1 1 150px}
+      .forn7-toolbar .btn.primary{flex:1 1 100%;justify-content:center;padding:13px}
+      .forn7-table thead{display:none}
+      .forn7-table,.forn7-table tbody{display:block}
+      .forn7-table tbody tr{
+        display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:11px;
+        border-radius:13px;padding:6px 4px;
+        box-shadow:0 7px 16px rgba(15,23,42,.14),inset 0 1px 0 #fff;
+        border:1px solid #cfd6de;border-bottom:2px solid #aeb9c4;
+        background:linear-gradient(180deg,#ffffff,#f2f4f7);
+      }
+      .forn7-table tbody tr:nth-child(even){background:linear-gradient(180deg,#eef1f5,#dde3ea)}
+      .forn7-table td,.forn7-table tbody tr:nth-child(even) td{
+        background:transparent;border:0;box-shadow:none;padding:5px 10px;border-radius:0!important;
+      }
+      .forn7-table td:nth-child(1){grid-column:1/-1}
+      .forn7-table td:nth-child(5){grid-row:2;grid-column:2;align-self:start;text-align:right}
+      .forn7-table td:nth-child(2){grid-row:2;grid-column:1}
+      .forn7-table td:nth-child(3),.forn7-table td:nth-child(4){grid-column:1/-1}
+      .forn7-table td:nth-child(3):before{content:"Telefone: ";font-weight:900;color:#5b6b7a}
+      .forn7-table td:nth-child(4):before{content:"E-mail: ";font-weight:900;color:#5b6b7a}
+      .forn7-table td.actions{grid-column:1/-1;text-align:right;white-space:normal;padding-top:8px}
+      .forn7-table td.actions .btn{padding:10px 16px;font-size:13px}
+      .forn7-linhas{grid-template-columns:1fr}
+      .forn7-cadastro{grid-template-columns:118px minmax(0,1fr)}
+      .forn7-box-head h3{font-size:21px;margin-right:96px}
+      .forn7-box-body,.forn7-box-foot{padding-left:16px;padding-right:16px}
+      .forn7-site .forn7-abrir{margin-left:0;width:100%;text-align:center}
+    }
+
   </style>
 
 <link rel="icon" type="image/webp" sizes="256x256" href="./assets/logo-gvg-artefal-icone.webp?v=global2"><link rel="apple-touch-icon" sizes="256x256" href="./assets/logo-gvg-artefal-icone.webp?v=global2"><script src="./pedidos-api.js"></script><script src="./global-api.js"></script><script src="./shared-profile.js"></script></head>
@@ -811,6 +981,87 @@
     }
 
     /* ------------------------------ fornecedores ------------------------------ */
+    /* Modelo 7 3D aprovado (23/12/2026): visual e caixinha SOMENTE desta tela.
+       Dados da caixinha: pesquisa confirmada nos sites oficiais/fontes concretas
+       (23/12/2026). Fornecedor sem entrada aqui mostra só o que está no cadastro. */
+    const FORN_INFO = {
+      'FOR-001':{nome:'Vista fardamento',vende:'Fardamentos profissionais personalizados com logotipo bordado ou impresso, nome e cargo.',linhas:['Fardamentos personalizados com logotipo bordado/impresso','Nome e cargo bordados/impressos','Tecidos: algodão, poliéster e microfibra']},
+      'FOR-003':{nome:'Mix distribuidora',vende:'Distribuidora Mix Casa e Construção, no centro do Recife: material de construção e utilidades no atacado.',linhas:['Material de construção e utilidades no atacado','Ferramentas manuais','Cintas de amarração','Piso vinílico','Mangueiras corrugadas','Linha Tramontina']},
+      'FOR-004':{nome:'Neobetel',site:'https://www.neobetel.com.br/',vende:'Linha completa de equipamentos de proteção individual e coletiva (EPIs e EPCs), no atacado e no varejo, com filial em Pernambuco.',linhas:['Proteção para os pés','Proteção para as mãos','Proteção respiratória','Proteção contra quedas','Proteção para a cabeça','Proteção facial','Proteção auditiva','Proteção visual','Proteção para a pele','Vestimentas e impermeáveis','Sinalização','Solda e equipamentos para solda','Roupas e acessórios de segurança do trabalho']},
+      'FOR-005':{nome:'Top Embalagens',vende:'Embalagens no atacado, na Imbiribeira, Recife/PE.',linhas:['Embalagens para delivery (sacos kraft)','Descartáveis','Caixas de papelão','Copos','Itens para food service']},
+      'FOR-006':{nome:'Macropac',site:'http://www.macropac.com.br/',vende:'Distribuidor de embalagens e descartáveis no Nordeste (Recife/PE), desde 1986.',linhas:['Potes, copos, pratos e talheres descartáveis','Bandejas e filmes','Descartáveis Meywa e linha Pratice Life','Confeitaria e doceria','Linha oriental','Linha EPI','Equipamentos de limpeza e lonas','Material químico','Sacos plásticos']},
+      'FOR-007':{nome:'Dispor',site:'http://www.disporisopor.com.br/',vende:'Distribuidor de EPS/isopor, na Imbiribeira, Recife/PE.',linhas:['Placas de EPS/isopor','Blocos de EPS','Caixas de EPS','Discos e cones de EPS','Lajes de EPS']},
+      'FOR-009':{nome:'Terra Mar',site:'https://terramarcomercio.com.br/',vende:'Produtos químicos no atacado e no varejo, em Afogados, Recife/PE.',linhas:['Álcool etílico','Essências e perfumaria','Parafina','Soda cáustica','Cloro','Produtos de limpeza e saneantes','Inseticidas']},
+      'FOR-010':{nome:'An brasil',site:'https://www.anbrasil.com.br/',vende:'AN Brasil Matrizes e Estampos (Lages/SC): estampos para tipologias de esquadria e usinagem de precisão.',linhas:['Estampos pneumáticos para esquadrias','Estampos manuais para esquadrias','Usinagem CNC','Eletroerosão a fio','Torneamento CNC','Retífica']},
+      'FOR-011':{nome:'Palma maquinas',site:'https://palmamaquinas.com.br/',vende:'Máquinas e ferramentas para o profissional, com lojas na Região Metropolitana do Recife e no Cabo de Santo Agostinho.',linhas:['Ferramentas elétricas (Bosch, Makita e DeWalt)','Ferramentas manuais (Gedore, SATA e Tramontina PRO)','Solda (ESAB e Lincoln Electric)','Abrasivos (Norton)','Ar comprimido e compressores (Chiaperini e Schulz)','Parafusos e ferragens','EPIs']},
+      'FOR-012':{nome:'palma parafusos',site:'https://www.palmaparafusos.com.br/',vende:'Máquinas, ferramentas e fixadores para construção civil e industrial, setor automotivo e ramo artesanal (Rua da Palma, Recife/PE).',linhas:['Parafusos e materiais de fixação','Máquinas','Abrasivos','EPIs','Ferramentas manuais','Ferramentas elétricas','Ferramentas pneumáticas','Compressores','Eletrodos','Cabo de aço']},
+      'FOR-013':{nome:'Citac',site:'https://www.citac.com.br/',vende:'Afiamento automático, venda de ferramentas de corte e fabricação de fresas sob encomenda (Av. Caxangá, Recife/PE).',linhas:['Serviço de afiamento automático','Venda de ferramentas de corte','Fabricação de fresas sob encomenda']},
+      'FOR-014':{nome:'Louro equipamentos',site:'http://louroeletromotores.com.br/',vende:'Louro Eletromotores, com filiais em Recife e Belo Jardim: manutenção de motores elétricos e venda de peças.',linhas:['Rebobinamento e manutenção de motores elétricos','Bombas','Transformadores','Geradores','Painéis de comando','Fio esmaltado','Rolamentos','Capacitores','Inversores']},
+      'FOR-015':{nome:'Recife compressores',vende:'Manutenção e venda de compressores de ar e peças, em Cabo de Santo Agostinho/PE. Distribuidor autorizado Chicago Pneumatic.',linhas:['Manutenção de compressores de ar','Venda de compressores de ar','Peças para compressores']},
+      'FOR-016':{nome:'Atacados das cadeiras',vende:'Cadeiras, mesas e gaveteiros plásticos, em Recife/PE.',linhas:['Cadeiras e poltronas plásticas/polímero','Mesas plásticas e desmontáveis','Gaveteiros plásticos']},
+      'FOR-017':{nome:'Ferreira Equipa',vende:'Móveis de aço no atacado e no varejo, em Recife/PE.',linhas:['Armários e roupeiros de aço para vestiários','Armários de aço com prateleiras','Estantes de aço','Ilha para congelados']},
+      'FOR-018':{nome:'Climatização',site:'https://pernambucoclimatizacao.com.br/',vende:'Pernambuco Climatização: instalação, manutenção e conserto de ar-condicionado para residências e empresas, em Recife/PE.',linhas:['Instalação de ar-condicionado','Manutenção de ar-condicionado','Conserto de ar-condicionado','Atendimento residencial e comercial','Marcas atendidas: Daikin, Elgin, Gree, LG, Hisense, Samsung, Fujitsu, TCL, Midea, Hitachi, Carrier, Philco, Electrolux, Springer Midea, Agratto, Comfee, Trane e Panasonic']},
+      'FOR-019':{nome:'Zap Cupim',site:'https://www.zapcupim.com.br',vende:'Controle de pragas urbanas e sanitização para casas, condomínios, empresas e indústrias.',linhas:['Descupinização (garantia de até 10 anos)','Desinsetização: baratas, formigas, aranhas, escorpiões, mosquitos, moscas, pulgas e carrapatos','Desratização (ratos e roedores)','Controle de pombos e morcegos','Higienização e sanitização','Barreira química e instalação de iscas']},
+      'FOR-020':{nome:'Mercado livre',site:'https://www.mercadolivre.com.br/',vende:'Marketplace de compra e venda de produtos de terceiros, incluindo ferramentas.',linhas:['Produtos de terceiros, incluindo ferramentas','Pagamento via Mercado Pago','Envio via Mercado Envios']},
+      'FOR-021':{nome:'APLICSIL COMERCIO DE PRODUTOS TECNICOS LTDA',site:'http://www.aplicsil.com.br/',vende:'Silicones e selantes de vedação estrutural para construção civil, fachadas, esquadrias, pele de vidro, ACM e curtain wall (Vinhedo/SP).',linhas:['Silicones de vedação estrutural','Selantes de alto desempenho','Selante em juntas de dilatação','Edifícios comerciais e residenciais','Infraestruturas: pontes, viadutos e rodovias','Indústrias','Parceiros: Dow, MC-Bauchemie, Sto Brasil e Sika']},
+      'FOR-022':{nome:'FISCHER BRASIL INDUSTRIA E COMERCIO LTDA',site:'http://www.fischerbrasil.com.br/',vende:'Sistemas de fixação padrão, em aço e químicas (Barueri/SP).',linhas:['Buchas DuoLine','Adesivo MS fix plus','Argamassa de injeção FIS EM Plus','Linha FireStop','Silicone neutro']},
+      'FOR-023':{nome:'SIM FERRAGENS',site:'https://simferragens.com.br/',vende:'Distribuição e comercialização para o mercado profissional, nas categorias moveleiro, vidros e esquadrias e construção (Caxias do Sul/RS).',linhas:['Ferramentas de corte e furo','Adesivos e selantes','Peças de fixação','Ferramentas e lubrificantes','Colas instantâneas e trava-roscas','Silicones, PU 40 e PU construção','Veda-calha e cola espelho','Tintas spray']},
+      'FOR-024':{nome:'ALUCOMAXX',site:'https://alucomaxx.com.br/',vende:'Fabricante de painéis de alumínio composto (ACM) para fachadas e arquitetura, comunicação visual, identidade corporativa e portas em ACM (sistema Doormaxx). Mais de 115 cores e texturas.',linhas:['Identidade corporativa','Arquitetura e fachadas','Comunicação visual (ACM 3mm)','ACM para regiões costeiras','Implementos rodoviários','Doormaxx: portas em ACM','ACM perfurado','Alucofixx (instalação)','Router CNC e gravação a laser','Mais de 115 cores e texturas']},
+      'FOR-026':{nome:'DISFA',site:'https://disfa.com.br/',vende:'Distribuidora atacadista de higienização profissional, na Várzea, Recife/PE.',linhas:['Limpeza e manutenção profissional: desinfetante, detergente, limpa vidro, multiuso, cera para piso, desengordurante, clorados, desengraxante e cloro em gel','Utensílios e acessórios para limpeza','Higienização pessoal: sabonetes, shampoos e condicionadores (sachê para hotéis, motéis e pousadas)','Descartáveis e utilidades']},
+      'FOR-028':{nome:'Ferreira Costa & Cia LTDA',site:'https://www.ferreiracosta.com/',vende:'Home center de casa, construção e decoração, com lojas físicas e vendas para empresas (CNPJ), na Imbiribeira, Recife/PE.',linhas:['Material de construção e acabamento','Reparos e reformas: pisos, tintas, telhas, chuveiros e bacias','Ferramentas: furadeiras e parafusadeiras','Eletros e ar/ventilação','Móveis: sofás, cadeiras, camas, colchões e guarda-roupas','Cozinhar e mesa posta: panelas e aparelhos de jantar','Lençóis, travesseiros e toalhas','Pneus','Vendas para empresas (CNPJ)']}
+    };
+    const FORN_INFO_NOME = {};
+    Object.keys(FORN_INFO).forEach(k=>{ FORN_INFO_NOME[norm(FORN_INFO[k].nome)] = FORN_INFO[k]; });
+    function fornInfo(x){
+      if(!x) return null;
+      return FORN_INFO[String(x.id||'').toUpperCase()] || FORN_INFO_NOME[norm(x.nome)] || null;
+    }
+    function fornCatStyle(cat){
+      const n = norm(cat);
+      const regras = [
+        [/epi/,['#22c55e','#15803d','#14532d']],
+        [/fardamento/,['#ec4899','#db2777','#831843']],
+        [/insumo/,['#fb923c','#ea580c','#7c2d12']],
+        [/pecas|maquinas e ferramentas/,['#3b82f6','#1d4ed8','#1e3a8a']],
+        [/equipamentos e ferramentas/,['#64748b','#334155','#0f172a']],
+        [/ferramenta/,['#f59e0b','#b45309','#78350f']],
+        [/cadeira/,['#a855f7','#7e22ce','#581c87']],
+        [/disco|broca/,['#14b8a6','#0f766e','#134e4a']],
+        [/ar-?condicionado|climatiza/,['#38bdf8','#0284c7','#075985']],
+        [/filme|paletiza/,['#22d3ee','#0891b2','#155e75']],
+        [/isopor|eps/,['#7dd3fc','#0369a1','#0c4a6e']],
+        [/alcool/,['#8b5cf6','#6d28d9','#4c1d95']],
+        [/compressor/,['#ef4444','#991b1b','#450a0a']],
+        [/motor|manut/,['#f87171','#dc2626','#7f1d1d']],
+        [/armario|prateleira|plateleira/,['#d97706','#92400e','#451a03']],
+        [/dedetiza|detetiza|cupim/,['#4ade80','#16a34a','#14532d']],
+        [/material|materiais/,['#84cc16','#4d7c0f','#365314']],
+        [/servico/,['#60a5fa','#2563eb','#1e3a8a']]
+      ];
+      let cores = null;
+      for(const [re,c] of regras){ if(re.test(n)){ cores = c; break; } }
+      if(!cores){
+        const paleta = [['#3b82f6','#1d4ed8','#1e3a8a'],['#a855f7','#7e22ce','#581c87'],['#14b8a6','#0f766e','#134e4a'],['#f59e0b','#b45309','#78350f'],['#ec4899','#db2777','#831843'],['#22c55e','#15803d','#14532d']];
+        let h = 0; for(let i=0;i<n.length;i++) h = (h*31 + n.charCodeAt(i)) >>> 0;
+        cores = paleta[h % paleta.length];
+      }
+      return 'background:linear-gradient(180deg,'+cores[0]+','+cores[1]+');box-shadow:0 3px 0 '+cores[2]+',0 6px 12px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45)';
+    }
+    function fornCatBadge(x){
+      if(!x || !String(x.categoria||'').trim()) return '';
+      return '<span class="forn7-cat" style="'+fornCatStyle(x.categoria)+'">'+esc(x.categoria)+'</span>';
+    }
+    function fornStatus(x){
+      const ativo = active_(x.status);
+      return '<span class="forn7-status '+(ativo?'ativo':'inativo')+'"><span class="dot"></span>'+esc(x.status||(ativo?'Ativo':'Inativo'))+'</span>';
+    }
+    function fornSiteUrl(v){
+      const s = String(v||'').trim();
+      if(!s) return '';
+      if(/^https?:\/\/[^\s]+$/i.test(s)) return s;
+      if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)) return 'https://'+s;
+      return '';
+    }
     function renderFornecedores(){
       const f=state.filters;
       let rows=(state.data.fornecedores||[]).slice();
@@ -820,11 +1071,70 @@
       if(f.fornecedoresCategoria) rows=rows.filter(x=>x.categoria===f.fornecedoresCategoria);
       rows.sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
       const cats=Array.from(new Set((state.data.fornecedores||[]).map(x=>x.categoria).filter(Boolean))).sort();
-      const toolbar='<div class="toolbar"><div class="grow"><input class="field" style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar fornecedor, contato, CNPJ..." value="'+escAttr(f.fornecedores)+'" onchange="app.setFilter(\'fornecedores\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'fornecedoresStatus\',this.value)"><option value="">Todos os status</option>'+['Ativo','Inativo'].map(x=>'<option '+(f.fornecedoresStatus===x?'selected':'')+'>'+x+'</option>').join('')+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'fornecedoresCategoria\',this.value)"><option value="">Todas as categorias</option>'+cats.map(x=>'<option '+(f.fornecedoresCategoria===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(state.canEdit?'<button class="btn primary" onclick="app.openSupplier()">+ Novo fornecedor</button>':'')+'</div>';
-      const table=rows.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Fornecedor</th><th>Contato</th><th>Telefone</th><th>E-mail</th><th>Status</th><th class="actions">Ações</th></tr></thead><tbody>'+rows.map(x=>
-        '<tr><td><div class="main-cell">'+esc(x.nome)+'</div><div class="small">'+esc(x.id)+' · '+esc(x.categoria||'Sem categoria')+(x.cnpj?' · '+esc(x.cnpj):'')+'</div></td><td>'+esc(x.contato||'—')+'<div class="small">'+esc(x.pagamento||'')+'</div></td><td>'+esc(x.telefone||'—')+'</td><td>'+esc(x.email||'—')+'</td><td>'+badge(x.status)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openSupplier(\''+jsq(x.id)+'\')">Editar</button> <button class="btn sm '+(active_(x.status)?'danger':'')+'" onclick="app.toggleSupplier(\''+jsq(x.id)+'\')">'+(active_(x.status)?'Desativar':'Reativar')+'</button>':'<span class="muted">Consulta</span>')+'</td></tr>'
+      const head='<div class="forn7-head"><div><h2>Fornecedores</h2><p>Cadastro, contatos, condições e status · '+rows.length+' registro(s) exibido(s)</p></div><div class="forn7-head-actions"><button class="btn" onclick="app.exportFornecedores()">Exportar CSV</button></div></div>';
+      const toolbar='<div class="forn7-toolbar"><div class="grow"><input class="forn7-field" placeholder="Pesquisar fornecedor, contato, CNPJ..." value="'+escAttr(f.fornecedores)+'" onchange="app.setFilter(\'fornecedores\',this.value)"></div><select class="forn7-field" onchange="app.setFilter(\'fornecedoresStatus\',this.value)"><option value="">Todos os status ▾</option>'+['Ativo','Inativo'].map(x=>'<option '+(f.fornecedoresStatus===x?'selected':'')+'>'+x+'</option>').join('')+'</select><select class="forn7-field" onchange="app.setFilter(\'fornecedoresCategoria\',this.value)"><option value="">Todas as categorias ▾</option>'+cats.map(x=>'<option '+(f.fornecedoresCategoria===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(state.canEdit?'<button class="btn primary" onclick="app.openSupplier()">+ Novo fornecedor</button>':'')+'</div>';
+      const hint='<div class="forn7-hint">Toque em um fornecedor para abrir a caixinha com o que ele vende, site e contatos</div>';
+      const table=rows.length?'<div class="table-wrap forn7-wrap"><table class="table forn7-table"><thead><tr><th>Fornecedor</th><th>Contato</th><th>Telefone</th><th>E-mail</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows.map(x=>
+        '<tr onclick="app.openSupplierInfo(\''+jsq(x.id)+'\')" title="Toque para ver o que vende, site e contatos"><td><div class="forn7-nome"><span>'+esc(x.nome)+'</span><span class="forn7-info-ico" aria-hidden="true">i</span></div><div class="forn7-cat-linha">'+fornCatBadge(x)+'<span class="forn7-codigo">'+esc(x.id)+'</span></div></td><td>'+esc(x.contato||'—')+(x.pagamento?'<div class="forn7-small">'+esc(x.pagamento)+'</div>':'')+'</td><td>'+esc(x.telefone||'—')+'</td><td>'+esc(x.email||'—')+'</td><td>'+fornStatus(x)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="event.stopPropagation();app.openSupplier(\''+jsq(x.id)+'\')">Editar</button><button class="btn sm '+(active_(x.status)?'danger':'')+'" onclick="event.stopPropagation();app.toggleSupplier(\''+jsq(x.id)+'\')">'+(active_(x.status)?'Desativar':'Reativar')+'</button>':'<span class="muted">Consulta</span>')+'</td></tr>'
       ).join('')+'</tbody></table></div>':empty('🏢','Nenhum fornecedor encontrado','Ajuste os filtros ou cadastre um novo fornecedor.',state.canEdit?'<button class="btn primary" onclick="app.openSupplier()">+ Novo fornecedor</button>':'');
-      return pageHead('Fornecedores',rows.length+' registro(s) exibido(s)','<button class="btn" onclick="app.exportFornecedores()">Exportar CSV</button>')+toolbar+table;
+      return '<div class="forn7">'+head+toolbar+hint+table+'</div>';
+    }
+    function closeSupplierInfo(){
+      const el = document.getElementById('forn7Overlay');
+      if(el) el.remove();
+    }
+    function openSupplierInfo(id){
+      const x = byId(state.data.fornecedores,id);
+      if(!x) return;
+      closeSupplierInfo();
+      const info = fornInfo(x);
+      const site = fornSiteUrl((info && info.site) || x.site);
+      const siteLabel = site.replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,'');
+      let vendeHtml = '';
+      if(info && info.vende){
+        vendeHtml = '<h4>O que vende / do que se trata</h4><p class="forn7-vende">'+esc(info.vende)+'</p>';
+        if(info.linhas && info.linhas.length){
+          vendeHtml += '<ul class="forn7-linhas">'+info.linhas.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
+        }
+      }
+      const siteHtml = site
+        ? '<div class="forn7-site"><b>Site oficial:</b><span class="forn7-site-url">'+esc(siteLabel)+'</span><a class="forn7-abrir" href="'+escAttr(site)+'" target="_blank" rel="noopener noreferrer">Abrir site</a></div>'
+        : '';
+      const prazo = String(x.prazoEntrega||'').trim();
+      const entrega = [x.entrega, prazo ? ('prazo '+(/^\d+$/.test(prazo)?prazo+' dias':prazo)) : ''].filter(v=>String(v||'').trim()).join(' · ');
+      const campos = [
+        ['Contato',x.contato],['Telefone',x.telefone],['E-mail',x.email],
+        ['CNPJ',x.cnpj],
+        ['Razão social',(x.razaoSocial && norm(x.razaoSocial)!==norm(x.nome))?x.razaoSocial:''],
+        ['Inscrição estadual',x.inscricaoEstadual],['Endereço',x.endereco],
+        ['Pagamento',x.pagamento],['Descontos',x.descontos],['Entrega',entrega],
+        ['Observações',x.observacoes]
+      ].filter(([,v])=>String(v===null||v===undefined?'':v).trim()!=='');
+      const cadastroHtml = campos.length
+        ? '<h4>Contato e cadastro</h4><dl class="forn7-cadastro">'+campos.map(([k,v])=>'<dt>'+esc(k)+':</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'
+        : '';
+      const acoes = state.canEdit
+        ? '<button type="button" class="btn" onclick="app.closeSupplierInfo();app.openSupplier(\''+jsq(x.id)+'\')">Editar</button><button type="button" class="btn '+(active_(x.status)?'danger':'')+'" onclick="app.closeSupplierInfo();app.toggleSupplier(\''+jsq(x.id)+'\')">'+(active_(x.status)?'Desativar':'Reativar')+'</button>'
+        : '';
+      const overlay = document.createElement('div');
+      overlay.id = 'forn7Overlay';
+      overlay.className = 'forn7 forn7-overlay';
+      overlay.setAttribute('role','dialog');
+      overlay.setAttribute('aria-modal','true');
+      overlay.innerHTML =
+        '<div class="forn7-box">'+
+          '<div class="forn7-box-head"><h3>'+esc(x.nome)+'</h3>'+
+            '<div class="forn7-cat-linha">'+fornCatBadge(x)+'<span class="forn7-codigo">'+esc(x.id)+'</span></div>'+
+            '<span class="forn7-box-status">'+fornStatus(x)+'</span>'+
+            '<button type="button" class="forn7-box-x" aria-label="Fechar" onclick="app.closeSupplierInfo()">×</button>'+
+          '</div>'+
+          '<div class="forn7-box-body">'+vendeHtml+siteHtml+cadastroHtml+'</div>'+
+          '<div class="forn7-box-foot">'+acoes+'<button type="button" class="btn primary forn7-fechar" onclick="app.closeSupplierInfo()">Fechar</button></div>'+
+        '</div>';
+      overlay.addEventListener('click',e=>{ if(e.target===overlay) closeSupplierInfo(); });
+      document.body.appendChild(overlay);
+      const fechar = overlay.querySelector('.forn7-fechar');
+      if(fechar) fechar.focus();
     }
 
     /* ------------------------------ produtos ------------------------------ */
@@ -1377,6 +1687,7 @@
         render();
       },
 
+      openSupplierInfo, closeSupplierInfo,
       openSupplier(id){
         if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
         const f=id?byId(state.data.fornecedores,id):null;
@@ -1770,6 +2081,7 @@
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },300);
     }
 
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSupplierInfo(); });
     window.app=app;
     document.addEventListener('DOMContentLoaded',boot);
   })();
