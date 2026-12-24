@@ -1104,6 +1104,41 @@
       if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)) return 'https://'+s;
       return '';
     }
+    /* Ordem da lista (pedido 24/12/2026): fornecedores semelhantes agrupados,
+       um embaixo do outro, só mudando a ORDEM — categoria exibida no selo e
+       dados intactos. Grupos nesta ordem fixa:
+       1 Fardamentos · 2 EPIs e Insumos (INSUMOS/Insumos diversos/Epis e Insumos)
+       3 Ferramentas, ferragens, máquinas, discos/brocas e peças de máquinas
+       4 Álcool · 5 Embalagens e materiais (filme/isopor/materiais diversos)
+       6 Manutenção (motor/compressores) · 7 Móveis (cadeiras/armários/prateleiras)
+       8 Serviços (ar-condicionado/dedetização) · 9 Outras/novas/sem categoria (fim).
+       Dentro de cada grupo: alfabético pelo nome. No grupo 9, antes do nome,
+       alfabético pela categoria, para categorias iguais novas ficarem juntas. */
+    function fornGrupoOrdem(x){
+      const n = norm(x && x.categoria);
+      if(!n) return 8;
+      if(/fardamento/.test(n)) return 0;
+      if(/\bepi/.test(n) || /insumo/.test(n)) return 1;
+      if(/manut|manunt/.test(n)) return 5;
+      if(/ferramenta|ferrag|disco|broca|pecas|maquina|equipamento/.test(n)) return 2;
+      if(/alcool/.test(n)) return 3;
+      if(/embalag|filme|paletiza|isopor|\beps\b|materiais|material/.test(n)) return 4;
+      if(/motor|compressor/.test(n)) return 5;
+      if(/cadeira|armario|prateleira|plateleira|moveis|movel/.test(n)) return 6;
+      if(/servico|ar-?condicionado|climatiza|dedetiza|detetiza|cupim/.test(n)) return 7;
+      return 8;
+    }
+    function fornComparar(a,b){
+      const ga = fornGrupoOrdem(a), gb = fornGrupoOrdem(b);
+      if(ga !== gb) return ga - gb;
+      if(ga === 8){
+        const c = (norm(a.categoria)||'￿').localeCompare((norm(b.categoria)||'￿'),'pt-BR');
+        if(c) return c;
+      }
+      const nome = String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR');
+      if(nome) return nome;
+      return String(a.id||'').localeCompare(String(b.id||''),'pt-BR');
+    }
     function renderFornecedores(){
       const f=state.filters;
       let rows=(state.data.fornecedores||[]).slice();
@@ -1111,7 +1146,7 @@
       if(q) rows=rows.filter(x=>[x.nome,x.categoria,x.contato,x.telefone,x.email,x.cnpj,x.razaoSocial].some(v=>norm(v).includes(q)));
       if(f.fornecedoresStatus) rows=rows.filter(x=>norm(x.status)===norm(f.fornecedoresStatus));
       if(f.fornecedoresCategoria) rows=rows.filter(x=>x.categoria===f.fornecedoresCategoria);
-      rows.sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+      rows.sort(fornComparar);
       const cats=Array.from(new Set((state.data.fornecedores||[]).map(x=>x.categoria).filter(Boolean))).sort();
       const head='<div class="forn7-head"><div><h2>Fornecedores</h2><p>Cadastro, contatos, condições e status · '+rows.length+' registro(s) exibido(s)</p></div><div class="forn7-head-actions"><button class="btn" onclick="app.exportFornecedores()">Exportar CSV</button></div></div>';
       const toolbar='<div class="forn7-toolbar"><div class="grow"><input class="forn7-field" placeholder="Pesquisar fornecedor, contato, CNPJ..." value="'+escAttr(f.fornecedores)+'" onchange="app.setFilter(\'fornecedores\',this.value)"></div><select class="forn7-field" onchange="app.setFilter(\'fornecedoresStatus\',this.value)"><option value="">Todos os status ▾</option>'+['Ativo','Inativo'].map(x=>'<option '+(f.fornecedoresStatus===x?'selected':'')+'>'+x+'</option>').join('')+'</select><select class="forn7-field" onchange="app.setFilter(\'fornecedoresCategoria\',this.value)"><option value="">Todas as categorias ▾</option>'+cats.map(x=>'<option '+(f.fornecedoresCategoria===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(state.canEdit?'<button class="btn primary" onclick="app.openSupplier()">+ Novo fornecedor</button>':'')+'</div>';
