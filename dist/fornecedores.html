@@ -461,8 +461,18 @@
     .desc-lista{display:grid;gap:12px;max-width:100%}
     .desc-forn{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease}
     .desc-forn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(11,34,57,.14)}
-    .desc-rank{width:44px;height:44px;border-radius:14px;background:#eef3f8;color:var(--navy);display:grid;place-items:center;font-weight:950;font-size:16px}
+    .desc-forn{opacity:0;transform:translateY(8px);animation:rankIn .5s ease forwards;animation-delay:calc(var(--i,0)*70ms)}
+    .desc-forn.pos1{background:linear-gradient(90deg,#fff7dd,#fff);border-color:#f0d98c}
+    .desc-forn.pos2{background:linear-gradient(90deg,#f4f6f8,#fff);border-color:#d8dee4}
+    .desc-forn.pos3{background:linear-gradient(90deg,#fdf1e7,#fff);border-color:#ecd2b8}
+    .desc-rank{width:44px;height:44px;border-radius:14px;background:#eef3f8;color:var(--navy);display:grid;place-items:center;font-weight:950;font-size:16px;line-height:1}
+    .desc-rank .trofeu{font-size:19px;display:block;animation:trophyBounce 1.8s ease-in-out infinite}
+    .desc-rank .posnum{font-size:10px;font-weight:950;display:block;margin-top:1px}
     .desc-forn.top .desc-rank{background:#dc2626;color:#fff}
+    .desc-forn.pos1 .desc-rank{background:#ffe9a8;color:var(--navy)}
+    .desc-forn.pos2 .desc-rank{background:#e3e9ee;color:var(--navy)}
+    .desc-forn.pos3 .desc-rank{background:#f6ddc6;color:var(--navy)}
+    @media (prefers-reduced-motion:reduce){.desc-forn,.desc-rank .trofeu{animation:none;opacity:1;transform:none}}
     .desc-forn .nome{font-size:17px;font-weight:950;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
     .desc-forn .meta{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.45}
     .desc-forn .lado{text-align:right;min-width:0}
@@ -1725,8 +1735,8 @@
       /* Lista limpa: de quem pedir desconto. Clicar abre a página do fornecedor. */
       if(!atual){
         const cards=ranking.map((r,i)=>
-          '<button type="button" class="desc-forn'+(i<3?' top':'')+'" onclick="app.descontoAbrirFornecedor(\''+jsq(r.id)+'\')" title="Ver relatório de '+escAttr(fm[r.id]||r.id)+'">'
-          +'<span class="desc-rank">'+(i+1)+'º</span>'
+          '<button type="button" class="desc-forn'+(i<3?' top':'')+(i<5?' pos'+(i+1):'')+'" style="--i:'+i+'" onclick="app.descontoAbrirFornecedor(\''+jsq(r.id)+'\')" title="Ver relatório de '+escAttr(fm[r.id]||r.id)+'">'
+          +'<span class="desc-rank">'+(i<5?'<span><span class="trofeu">🏆</span><span class="posnum">'+(i+1)+'º</span></span>':(i+1)+'º')+'</span>'
           +'<span><span class="nome" style="display:block">'+esc(fm[r.id]||r.id)+'</span>'
           +'<span class="meta" style="display:block">'+number(r.total/totalGeral*100)+'% do gasto total · '+r.n+' compra(s)'+(i<3?' · <span class="desc-selo">★ COBRAR DESCONTO</span>':'')+'</span></span>'
           +'<span class="lado"><span class="valor" style="display:block">'+money(r.total)+'</span>'
