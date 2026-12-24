@@ -409,6 +409,76 @@
     @media (max-width:640px){
       input,select,textarea,.auth-field input{font-size:16px!important}
     }
+    /* ---- Visão Geral Prévia A aprovada (24/12/2026): SOMENTE esta tela (.visaoA) ---- */
+    .visaoA{max-width:100%;min-width:0}
+    .visaoA .panel h3{font-size:17px;letter-spacing:-.3px}
+    .visaoA .panel .panel-sub{font-size:12px;margin-bottom:16px}
+    .visaoA-atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+    .visaoA-atalho{border:0;border-radius:14px;padding:16px 14px;color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(11,34,57,.18);transition:transform .15s ease,box-shadow .15s ease;font-family:inherit;min-width:0}
+    .visaoA-atalho:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(11,34,57,.24)}
+    .visaoA-atalho:active{transform:translateY(0) scale(.99)}
+    .visaoA-atalho.a1{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+    .visaoA-atalho.a2{background:linear-gradient(135deg,#16324f,#0b2239)}
+    .visaoA-atalho.a3{background:linear-gradient(135deg,#16a34a,#15803d)}
+    .visaoA-atalho.a4{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
+    .visaoA-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+    .visaoA-card{text-align:left;background:#fff;border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:16px;padding:16px;cursor:pointer;box-shadow:var(--shadow);font-family:inherit;min-width:0;transition:transform .15s ease,box-shadow .15s ease}
+    .visaoA-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(11,34,57,.16)}
+    .visaoA-card .topo{display:flex;align-items:center;gap:12px;min-width:0}
+    .visaoA-card .icone{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:950}
+    .visaoA-card .rotulo{font-size:14px;font-weight:800;color:#5b7080;line-height:1.2}
+    .visaoA-card .numero{font-size:38px;font-weight:950;letter-spacing:-1.5px;color:var(--navy);line-height:1.05}
+    .visaoA-card .dica{font-size:12px;color:var(--muted);margin-top:8px}
+    .visaoA-card .abrir{float:right;margin-top:10px;color:#fff;font-size:13px;font-weight:900;padding:7px 16px;border-radius:999px}
+    .visaoA-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+    .visaoA-funil{display:flex;align-items:stretch;gap:6px}
+    .visaoA-etapa{flex:1 1 0;min-width:0;border:0;border-radius:14px;color:#fff;padding:18px 8px 14px;cursor:pointer;font-family:inherit;text-align:center;transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 10px 22px rgba(11,34,57,.16)}
+    .visaoA-etapa:hover{transform:translateY(-3px)}
+    .visaoA-etapa .n{font-size:36px;font-weight:950;line-height:1}
+    .visaoA-etapa .l{font-size:13px;font-weight:800;margin-top:8px;line-height:1.25}
+    .visaoA-seta{align-self:center;color:#94a8b8;font-size:18px;font-weight:900;flex:0 0 auto}
+    .visaoA-alerta{display:block;margin-top:16px;background:none;border:0;color:#dc2626;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;padding:4px 0;text-align:left}
+    .visaoA-alerta:hover{text-decoration:underline}
+    .visaoA-eco-prod{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-width:0}
+    .visaoA-eco-prod .nome{font-weight:900;color:var(--navy);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .visaoA-eco-linha{margin:12px 0}
+    .visaoA-eco-linha .cab{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+    .visaoA-eco-linha .quem{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .visaoA-eco-linha .preco{font-weight:950;color:var(--navy);white-space:nowrap}
+    .visaoA-track{height:13px;border-radius:99px;background:#e8eef4;overflow:hidden}
+    .visaoA-fill{height:100%;border-radius:99px;min-width:4px}
+    .visaoA-eco-btn{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;background:#dcfce7;color:#15803d;font-size:15px;font-weight:950;padding:13px;cursor:pointer;font-family:inherit}
+    .visaoA-eco-btn:hover{background:#bbf7d0}
+    .visaoA-cat{display:block;width:100%;background:none;border:0;padding:7px 0;cursor:pointer;font-family:inherit;text-align:left}
+    .visaoA-cat .cab{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+    .visaoA-cat .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--text)}
+    .visaoA-cat .qtd{font-weight:950;color:var(--navy)}
+    .visaoA-cat:hover .nome{color:var(--blue);font-weight:800}
+    .visaoA-tempo{position:relative;margin-left:8px}
+    .visaoA-tempo:before{content:"";position:absolute;left:13px;top:12px;bottom:12px;width:3px;background:#dbe6ee;border-radius:99px}
+    .visaoA-evento{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;width:100%;background:none;border:0;padding:9px 0;cursor:pointer;font-family:inherit;text-align:left;position:relative}
+    .visaoA-evento .ponto{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:950;z-index:1}
+    .visaoA-evento b{display:block;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .visaoA-evento span{display:block;font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .visaoA-evento:hover b{color:var(--blue)}
+    .visaoA-hist{display:block;width:100%;margin-top:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#16324f,#0b2239);color:#fff;font-size:14px;font-weight:900;padding:13px;cursor:pointer;font-family:inherit}
+    .visaoA-hist:hover{filter:brightness(1.15)}
+    .visaoA-como{background:linear-gradient(120deg,#0a2036,#123b59);color:#fff;border-radius:18px;padding:20px 24px;box-shadow:0 18px 44px rgba(11,34,57,.25)}
+    .visaoA-como h3{margin:0 0 6px;font-size:19px}
+    .visaoA-como p{margin:0;color:#c6d7e4;font-size:13px;line-height:1.55}
+    @media (max-width:1150px){
+      .visaoA-atalhos,.visaoA-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .visaoA-grid{grid-template-columns:minmax(0,1fr)}
+    }
+    @media (max-width:640px){
+      .visaoA-atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .visaoA-atalho{font-size:13px;padding:14px 8px}
+      .visaoA-cards{grid-template-columns:minmax(0,1fr)}
+      .visaoA-funil{flex-wrap:wrap}
+      .visaoA-etapa{flex:1 1 42%}
+      .visaoA-seta{display:none}
+    }
+
     /* ---- Modelo 7 Zebra Forte Alto Contraste 3D: SOMENTE tela Fornecedores (.forn7) ---- */
     .forn7{--f7-red:#e11d2e;max-width:100%;min-width:0;container-type:inline-size}
     .forn7-head{
@@ -695,7 +765,7 @@
     const INITIAL_VIEW = '';
 
     const VIEWS = {
-      visao: ['Visão Geral','Indicadores, oportunidades e últimas alterações'],
+      visao: ['Visão Geral','Clique em qualquer card para abrir a tela · tudo organizado por ação'],
       fornecedores: ['Fornecedores','Cadastro, contatos, condições e status'],
       produtos: ['Produtos e Serviços','Catálogo de materiais, equipamentos e serviços'],
       cotacoes: ['Cotações','Propostas, condições comerciais e vencedores'],
@@ -990,36 +1060,105 @@
       $('#content').innerHTML='<div class="auth-wrap"><div class="auth-card"><div class="auth-logo">GVG<span>&amp;</span>ARTEFAL</div><div class="auth-sub">APP DE FORNECEDORES</div><h2>Acesso pelo Painel GLOBAL</h2><p class="auth-desc">Entre no GLOBAL ECOSISTEMA e abra Fornecedores pelo menu. O aplicativo usará sua sessão e as permissões concedidas.</p><p class="auth-note">Se você já entrou no painel, atualize a página ou solicite ao administrador acesso ao módulo.</p><button class="auth-btn" type="button" onclick="location.reload()">Verificar acesso novamente</button></div></div>';
     }
 
-    /* ------------------------------ visão geral ------------------------------ */
+    /* ------------------------------ visão geral ------------------------------
+       Prévia A aprovada pelo Higor (24/12/2026): atalhos, cards clicáveis,
+       funil de cotações, economia, categorias e linha do tempo — tudo com
+       dados reais do app e clique levando à tela/filtro certo. */
     function renderVisao(){
       const d=state.dashboard||{};
-      const cards = [
-        card('Fornecedores', d.totalFornecedores||0, (d.fornecedoresAtivos||0)+' ativos', '🏢'),
-        card('Produtos e serviços', d.totalProdutos||0, (d.produtosAtivos||0)+' ativos', '📦'),
-        card('Cotações', d.totalCotacoes||0, 'propostas registradas', '📋'),
-        card('Compras', d.totalCompras||0, money(d.valorCompras||0), '🛒'),
-        card('Economia potencial', money(d.economia||0), 'comparando ofertas', '💡')
-      ].join('');
-      const cats = Object.entries(d.fornecedoresPorCategoria||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
-      const maxCat = Math.max(1,...cats.map(c=>Number(c[1])||0));
-      const catHtml = cats.length ? cats.map(([name,count])=>
-        '<div class="bar-row"><div class="name" title="'+escAttr(name)+'">'+esc(name)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(3,(Number(count)/maxCat)*100)+'%"></div></div><div class="num">'+esc(count)+'</div></div>'
-      ).join('') : '<div class="empty" style="padding:25px"><p>Nenhuma categoria cadastrada.</p></div>';
-      const statuses = Object.entries(d.cotacoesPorStatus||{});
-      const statusHtml = statuses.length ? '<div class="chips">'+statuses.map(([s,n])=>'<span class="chip">'+esc(s)+' <b>'+esc(n)+'</b></span>').join('')+'</div>' : '<p class="muted">Nenhuma cotação registrada ainda.</p>';
-      const opps = d.oportunidades||[];
-      const oppsHtml = opps.length ? '<div class="table-wrap"><table class="table compact"><thead><tr><th>Produto</th><th>Melhor fornecedor</th><th class="num">Economia</th></tr></thead><tbody>'+opps.map(o=>
-        '<tr><td><div class="main-cell">'+esc(o.produtoNome)+'</div><div class="small">'+esc(o.ofertas)+' ofertas comparadas</div></td><td>'+esc(o.fornecedorNome)+'</td><td class="num" style="color:var(--green);font-weight:900">'+money(o.economia)+'</td></tr>'
-      ).join('')+'</tbody></table></div>' : empty('⚖','Sem oportunidades ainda','Cadastre cotações de um mesmo produto com fornecedores diferentes para comparar.',(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">Nova cotação</button>':''));
-      const events = d.ultimasAlteracoes||[];
-      const eventsHtml = events.length ? '<div class="timeline">'+events.map(e=>
-        '<div class="timeline-item"><div class="timeline-dot">'+esc(initial(e.usuario))+'</div><div><b>'+esc(e.acao)+' · '+esc(e.tabela)+'</b><span>'+esc(e.usuario)+' · '+esc(dateTimeBR(e.dataHora))+'</span></div></div>'
-      ).join('')+'</div>' : '<p class="muted">Nenhuma alteração registrada.</p>';
-      const heroActions = state.canEdit
-        ? '<button class="btn gold" onclick="app.openSupplier()">+ Fornecedor</button><button class="btn gold" onclick="app.openProduct()">+ Produto</button><button class="btn gold" onclick="app.openQuote()">+ Cotação</button>'
-        : '<span class="chip">Somente leitura</span>';
-      const hero = '<section class="hero"><div><h2>Controle de fornecedores, cotações e compras</h2><p>Base de fornecedores atualizada. Os preços atuais podem ser alterados pelo dashboard, mas cada mudança fica registrada no histórico.</p></div><div class="actions">'+heroActions+'</div></section>';
-      return hero+'<div class="grid cards">'+cards+'</div><div class="grid two" style="margin-top:16px">'+panel('Fornecedores por categoria','Distribuição dos fornecedores ativos',catHtml)+panel('Cotações por status','Situação atual das propostas',statusHtml)+'</div><div class="grid two" style="margin-top:16px">'+panel('Oportunidades de economia','Diferença entre a maior e a menor oferta por produto',oppsHtml)+panel('Últimas alterações','Auditoria recente do sistema',eventsHtml)+'</div>';
+      const data=state.data||{};
+      const forns=data.fornecedores||[], prods=data.produtos||[];
+      const cotacoes=data.cotacoes||[], compras=data.compras||[];
+      const fm={}; forns.forEach(x=>fm[x.id]=x.nome);
+      const aprovadas=cotacoes.filter(q=>norm(q.status)==='aprovada').length;
+      const atalhos='<div class="visaoA-atalhos">'
+        +'<button type="button" class="visaoA-atalho a1" onclick="app.openQuote()">+ Nova cotação</button>'
+        +'<button type="button" class="visaoA-atalho a2" onclick="app.openSupplier()">+ Novo fornecedor</button>'
+        +'<button type="button" class="visaoA-atalho a3" onclick="app.setView(\'inteligencia\')">Gerar compra</button>'
+        +'<button type="button" class="visaoA-atalho a4" onclick="app.setView(\'inteligencia\')">★ Comparar preços</button>'
+        +'</div>';
+      function vCard(view,icone,rotulo,numero,dica,cor){
+        return '<button type="button" class="visaoA-card" style="border-top-color:'+cor+'" onclick="app.setView(\''+view+'\')" title="Abrir '+escAttr(rotulo)+'">'
+          +'<span class="topo"><span class="icone" style="background:'+cor+'">'+icone+'</span><span><span class="rotulo">'+esc(rotulo)+'</span><span class="numero" style="display:block">'+esc(numero)+'</span></span></span>'
+          +'<span class="dica" style="display:block">'+esc(dica)+'</span>'
+          +'<span class="abrir" style="background:'+cor+'">Abrir →</span></button>';
+      }
+      const cards='<div class="visaoA-cards">'
+        +vCard('fornecedores','F','Fornecedores',d.totalFornecedores||0,(d.fornecedoresAtivos||0)+' ativos','#2563eb')
+        +vCard('produtos','P','Produtos e Serviços',d.totalProdutos||0,(d.produtosAtivos||0)+' ativos','#0d9488')
+        +vCard('cotacoes','C','Cotações',d.totalCotacoes||0,aprovadas+' aprovada(s)','#ea580c')
+        +vCard('compras','$','Compras',d.totalCompras||0,money(d.valorCompras||0)+' em compras','#7c3aed')
+        +'</div>';
+      /* funil de cotações por status (contagens reais) */
+      const nStatus=s=>cotacoes.filter(q=>norm(q.status)===norm(s)).length;
+      const compraGerada=new Set(compras.map(c=>c.cotacaoId).filter(Boolean)).size;
+      const semStatus=cotacoes.filter(q=>!String(q.status||'').trim()).length;
+      function etapa(n,rotulo,cor,onclick){
+        return '<button type="button" class="visaoA-etapa" style="background:'+cor+'" onclick="'+onclick+'" title="Ver cotações: '+escAttr(rotulo)+'"><span class="n" style="display:block">'+n+'</span><span class="l" style="display:block">'+esc(rotulo)+'</span></button>';
+      }
+      const funil=panel('Cotações por status — funil','Clique numa etapa para ver só aquelas cotações',
+        '<div class="visaoA-funil">'
+        +etapa(nStatus('Aguardando resposta'),'Aguardando resposta','#ea580c',"app.visaoCotacoes('Aguardando resposta')")
+        +'<span class="visaoA-seta">›</span>'
+        +etapa(nStatus('Em análise'),'Em análise','#d97706',"app.visaoCotacoes('Em análise')")
+        +'<span class="visaoA-seta">›</span>'
+        +etapa(aprovadas,'Aprovada','#16a34a',"app.visaoCotacoes('Aprovada')")
+        +'<span class="visaoA-seta">›</span>'
+        +etapa(compraGerada,'Compra gerada','#7c3aed',"app.setView('compras')")
+        +'</div>'
+        +(semStatus?'<button type="button" class="visaoA-alerta" onclick="app.visaoCotacoes(\'__sem__\')">⚠ '+semStatus+' cotação(ões) sem status — clique para conferir</button>':''));
+      /* economia: produto com maior diferença de preço unitário entre fornecedores */
+      let ecoHtml='';
+      let melhor=null;
+      prods.forEach(p=>{
+        const offers=latestOffersForProduct(p.id).filter(o=>(Number(o.precoUnitario)||0)>0);
+        if(offers.length<2) return;
+        const units=offers.map(o=>Number(o.precoUnitario)||0);
+        const dif=Math.max(...units)-Math.min(...units);
+        if(dif>0 && (!melhor || dif>melhor.dif)) melhor={produto:p,offers:offers.slice().sort((a,b)=>(Number(a.precoUnitario)||0)-(Number(b.precoUnitario)||0)),dif:dif};
+      });
+      if(melhor){
+        const maxU=Math.max(...melhor.offers.map(o=>Number(o.precoUnitario)||0));
+        const minU=Math.min(...melhor.offers.map(o=>Number(o.precoUnitario)||0));
+        const cores=['#16a34a','#d97706','#dc2626','#2563eb','#7c3aed'];
+        const unid=melhor.offers[0].unidade==='m²'?'/m²':(melhor.offers[0].unidade==='kg'||melhor.offers[0].unidade==='kg/un')?'/kg':'/un';
+        ecoHtml='<div class="visaoA-eco-prod">'+productThumbnail(melhor.produto)+'<span class="nome" title="'+escAttr(melhor.produto.nome)+'">'+esc(melhor.produto.nome)+'</span></div>'
+          +melhor.offers.slice(0,4).map((o,i)=>{
+            const u=Number(o.precoUnitario)||0;
+            return '<div class="visaoA-eco-linha"><div class="cab"><span class="quem">'+esc(fm[o.fornecedorId]||o.fornecedorId)+(i===0?' (melhor)':'')+'</span><span class="preco">'+money(u)+'</span></div>'
+              +'<div class="visaoA-track"><div class="visaoA-fill" style="width:'+Math.max(4,(u/maxU)*100)+'%;background:'+cores[Math.min(i,cores.length-1)]+'"></div></div></div>';
+          }).join('')
+          +'<button type="button" class="visaoA-eco-btn" onclick="app.visaoComparar(\''+jsq(melhor.produto.id)+'\')">Economiza '+money(maxU-minU)+unid+' &nbsp;›</button>';
+      } else {
+        ecoHtml=empty('⚖','Sem comparação ainda','Cadastre cotações de um mesmo produto com fornecedores diferentes para ver a economia aqui.',(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''));
+      }
+      const economia=panel('Economia','Comparação pelo preço unitário, respeitando a quantidade cotada',ecoHtml);
+      /* fornecedores por categoria (barras clicáveis que filtram) */
+      const cats=Object.entries(d.fornecedoresPorCategoria||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+      const maxCat=Math.max(1,...cats.map(c=>Number(c[1])||0));
+      const coresCat=['#2563eb','#ea580c','#0d9488','#7c3aed','#d97706','#dc2626','#64748b','#16a34a'];
+      const catHtml=cats.length?cats.map(([name,count],i)=>
+        '<button type="button" class="visaoA-cat" onclick="app.visaoFornecedores(\''+jsq(name)+'\')" title="Filtrar fornecedores: '+escAttr(name)+'">'
+        +'<span class="cab"><span class="nome">'+esc(name)+'</span><span class="qtd">'+esc(count)+' ›</span></span>'
+        +'<span class="visaoA-track" style="display:block"><span class="visaoA-fill" style="display:block;width:'+Math.max(3,(Number(count)/maxCat)*100)+'%;background:'+coresCat[i%coresCat.length]+'"></span></span></button>'
+      ).join(''):'<div class="empty" style="padding:25px"><p>Nenhuma categoria cadastrada.</p></div>';
+      const categorias=panel('Fornecedores por categoria','Clique numa barra para filtrar os fornecedores',catHtml);
+      /* últimas alterações em linha do tempo */
+      const events=(d.ultimasAlteracoes||[]).slice(0,5);
+      const coresEv=['#0d9488','#2563eb','#ea580c','#d97706','#16a34a'];
+      const tempoHtml=events.length?'<div class="visaoA-tempo">'+events.map((e,i)=>
+        '<button type="button" class="visaoA-evento" onclick="app.setView(\'atividades\')" title="Abrir histórico de atividades">'
+        +'<span class="ponto" style="background:'+coresEv[i%coresEv.length]+'">'+esc(initial(e.tabela||e.usuario))+'</span>'
+        +'<span><b>'+esc(e.acao)+' · '+esc(e.tabela)+(e.registroId?' '+esc(e.registroId):'')+'</b>'
+        +'<span>'+esc(e.usuario)+' · '+esc(dateTimeBR(e.dataHora))+'</span></span></button>'
+      ).join('')+'</div>':'<p class="muted">Nenhuma alteração registrada.</p>';
+      const tempo=panel('Últimas alterações','Linha do tempo · clique e abra',
+        tempoHtml+'<button type="button" class="visaoA-hist" onclick="app.setView(\'atividades\')">Ver histórico completo →</button>');
+      const como='<section class="visaoA-como"><h3>Como funciona agora</h3><p>Card, etapa do funil, barra e economia são clicáveis: o clique já abre a tela certa, com o filtro aplicado.</p></section>';
+      return '<div class="visaoA">'+atalhos+cards
+        +'<div class="visaoA-grid">'+funil+economia+'</div>'
+        +'<div class="visaoA-grid">'+categorias+tempo+'</div>'
+        +como+'</div>';
     }
 
     /* ------------------------------ fornecedores ------------------------------ */
@@ -1243,11 +1382,12 @@
       let rows=(state.data.cotacoes||[]).slice();
       const q=norm(f.cotacoes);
       if(q) rows=rows.filter(x=>[x.id,x.descricao,x.observacoes,x.responsavel,pm[x.produtoId],fm[x.fornecedorId]].some(v=>norm(v).includes(q)));
-      if(f.cotacoesStatus) rows=rows.filter(x=>x.status===f.cotacoesStatus);
+      if(f.cotacoesStatus==='__sem__') rows=rows.filter(x=>!String(x.status||'').trim());
+      else if(f.cotacoesStatus) rows=rows.filter(x=>x.status===f.cotacoesStatus);
       if(f.cotacoesProduto) rows=rows.filter(x=>x.produtoId===f.cotacoesProduto);
       if(f.cotacoesFornecedor) rows=rows.filter(x=>x.fornecedorId===f.cotacoesFornecedor);
       rows.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')) || String(b.id).localeCompare(String(a.id)));
-      const toolbar='<div class="toolbar"><div class="grow"><input style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar cotação..." value="'+escAttr(f.cotacoes)+'" onchange="app.setFilter(\'cotacoes\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesStatus\',this.value)"><option value="">Todos os status</option>'+['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'].map(x=>'<option '+(f.cotacoesStatus===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesProduto\',this.value)"><option value="">Todos os produtos</option>'+prods.map(p=>'<option value="'+escAttr(p.id)+'" '+(f.cotacoesProduto===p.id?'selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesFornecedor\',this.value)"><option value="">Todos os fornecedores</option>'+forns.map(x=>'<option value="'+escAttr(x.id)+'" '+(f.cotacoesFornecedor===x.id?'selected':'')+'>'+esc(x.nome)+'</option>').join('')+'</select>'+(state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''):'')+'</div>';
+      const toolbar='<div class="toolbar"><div class="grow"><input style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar cotação..." value="'+escAttr(f.cotacoes)+'" onchange="app.setFilter(\'cotacoes\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesStatus\',this.value)"><option value="">Todos os status</option>'+['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'].map(x=>'<option '+(f.cotacoesStatus===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'<option value="__sem__" '+(f.cotacoesStatus==='__sem__'?'selected':'')+'>Sem status</option>'+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesProduto\',this.value)"><option value="">Todos os produtos</option>'+prods.map(p=>'<option value="'+escAttr(p.id)+'" '+(f.cotacoesProduto===p.id?'selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesFornecedor\',this.value)"><option value="">Todos os fornecedores</option>'+forns.map(x=>'<option value="'+escAttr(x.id)+'" '+(f.cotacoesFornecedor===x.id?'selected':'')+'>'+esc(x.nome)+'</option>').join('')+'</select>'+(state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''):'')+'</div>';
       const table=rows.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Data / ID</th><th>Produto</th><th>Fornecedor</th><th class="num">Qtd</th><th class="num">Unitário</th><th class="num">Total</th><th>Status</th><th class="actions">Ações</th></tr></thead><tbody>'+rows.map(x=>
         '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td><div class="product-cell quote-product-cell">'+productThumbnail(productsById.get(String(x.produtoId)))+'<div class="pc-body"><div class="main-cell">'+esc(pm[x.produtoId]||x.produtoId)+'</div><div class="small">'+esc(short(x.descricao||'',65))+'</div></div></div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num">'+money(x.precoUnitario)+(x.unidade==='m²'?' /m²':(x.unidade==='kg'||x.unidade==='kg/un')?' /kg':'')+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+badge(x.status)+(x.vencedor?' <span class="badge ok">Vencedora</span>':'')+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openQuote(\''+jsq(x.id)+'\')">Editar</button> <button class="btn sm gold" onclick="app.openPrice(\''+jsq(x.id)+'\')">Alterar preço</button>':'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deleteQuote(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
       ).join('')+'</tbody></table></div>':empty('📋','Nenhuma cotação encontrada','Registre propostas para comparar preços e escolher o melhor fornecedor.',state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''):'');
@@ -1695,6 +1835,9 @@
       toggleMenu(){ $('#sidebar').classList.toggle('open'); $('#overlay').classList.toggle('hidden',!$('#sidebar').classList.contains('open')); },
       closeMenu(){ $('#sidebar').classList.remove('open'); $('#overlay').classList.add('hidden'); },
       setFilter(key,value){ state.filters[key]=value; render(); },
+      visaoCotacoes(status){ state.filters.cotacoesStatus=status; this.setView('cotacoes'); },
+      visaoFornecedores(categoria){ state.filters.fornecedoresCategoria=categoria; this.setView('fornecedores'); },
+      visaoComparar(produtoId){ state.filters.inteligenciaProduto=produtoId; state.filters.comparacaoProduto=produtoId; this.setView('inteligencia'); },
       setComparison(value){ state.filters.comparacaoProduto=value; render(); },
       setComparisonSort(value){ state.filters.comparacaoSort=value; render(); },
       gerarCompra(id){
