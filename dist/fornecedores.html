@@ -1108,7 +1108,7 @@
         if(requested==='inteligencia'||requested==='comparacao'){ state.view='relatorios'; state.relatorioAberto='comparar'; } else state.view = requested!=='usuarios' && VIEWS[requested] ? requested : 'visao';
         state.loading=false;
         render();
-        setInterval(()=>{ if(!document.hidden) refreshSilent(); },60000);
+        setInterval(()=>{ if(!document.hidden) refreshSilent(); },120000);
       }catch(e){
         state.loading=false;
         const msg=e.message||String(e);
@@ -2761,7 +2761,7 @@
         .catch(function(){ checking=false; });
     }
     setTimeout(check,1500);
-    setInterval(check,180000);
+    setInterval(check,120000);
     document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
     window.addEventListener('focus',check);
   })();
