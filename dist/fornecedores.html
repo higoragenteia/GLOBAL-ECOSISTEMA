@@ -959,7 +959,6 @@
         <button class="nav-item" data-view="fornecedores" onclick="app.setView('fornecedores')"><span class="ico">🏢</span> Fornecedores</button>
         <button class="nav-item" data-view="produtos" onclick="app.setView('produtos')"><span class="ico">📦</span> Produtos e Serviços</button>
         <button class="nav-item" data-view="cotacoes" onclick="app.setView('cotacoes')"><span class="ico">📋</span> Cotações</button>
-        <button class="nav-item" data-view="precos" onclick="app.setView('precos')"><span class="ico">📈</span> Histórico de Preços</button>
         <button class="nav-item" data-view="compras" onclick="app.setView('compras')"><span class="ico">🛒</span> Compras</button>
         <div class="nav-sep"></div>
         <button class="nav-item" data-view="atividades" onclick="app.setView('atividades')"><span class="ico">🕘</span> Histórico de Atividades</button>
@@ -1019,7 +1018,6 @@
       fornecedores: ['Fornecedores','Cadastro, contatos, condições e status'],
       produtos: ['Produtos e Serviços','Catálogo de materiais, equipamentos e serviços'],
       cotacoes: ['Cotações','Propostas, condições comerciais e vencedores'],
-      precos: ['Histórico de Preços','Valores antigos, valores atuais e responsáveis'],
       compras: ['Compras','Pedidos realizados, notas fiscais e entregas'],
       atividades: ['Histórico de Atividades','Auditoria das alterações do sistema'],
       oportunidades: ['Oportunidade de Fornecedores','Preços menores achados na pesquisa, aguardando sua aprovação'],
@@ -1041,7 +1039,7 @@
         inteligenciaProduto:'', inteligenciaHistoricoProduto:''
       },
       pages:{fornecedores:1,produtos:1,cotacoes:1,precos:1,compras:1,atividades:1,economia:1},
-      report:null, reportLoading:false, reportError:'', relatorioAberto:'', descontoPeriodo:'mensal', descontoSelecionado:'', descontoFornecedor:'', economiaMes:'',
+      report:null, reportLoading:false, reportError:'', relatorioAberto:'', auditoriaPrecosAberta:false, descontoPeriodo:'mensal', descontoSelecionado:'', descontoFornecedor:'', economiaMes:'',
       reportFilters:{inicio:'', fim:'', fornecedorId:'', categoria:''},
       pendingImage:null, removeImage:false,
       imageViewer:{scale:1,x:0,y:0,drag:false,startX:0,startY:0},
@@ -1322,7 +1320,7 @@
         const loaded = await loadData(true);
         if(!loaded){ state.loading=false; render(); return; }
         const requested = (location.hash||'').replace('#','') || INITIAL_VIEW || 'visao';
-        if(requested==='inteligencia'||requested==='comparacao'){ state.view='relatorios'; state.relatorioAberto='comparar'; } else state.view = requested!=='usuarios' && VIEWS[requested] ? requested : 'visao';
+        if(requested==='inteligencia'||requested==='comparacao'){ state.view='relatorios'; state.relatorioAberto='comparar'; } else if(requested==='precos'){ state.view='relatorios'; state.relatorioAberto='historico'; state.auditoriaPrecosAberta=true; } else state.view = requested!=='usuarios' && VIEWS[requested] ? requested : 'visao';
         state.loading=false;
         render();
         setInterval(()=>{ if(!document.hidden) refreshSilent(); },120000);
@@ -1390,7 +1388,7 @@
       $('#syncText').textContent = state.meta ? 'Atualizado '+String(state.meta.serverTime||'').slice(11,16) : 'Conectado';
       const fn = ({
         visao:renderVisao, fornecedores:renderFornecedores, produtos:renderProdutos,
-        cotacoes:renderCotacoes, precos:renderPrecos,
+        cotacoes:renderCotacoes,
         compras:renderCompras, atividades:renderAtividades, relatorios:renderRelatorios, oportunidades:renderOportunidades,
         usuarios:renderUsuarios, configuracoes:renderConfiguracoes
       })[state.view] || renderVisao;
@@ -1774,7 +1772,7 @@
       }).sort((a,b)=>a.total-b.total);
     }
     /* ------------------------------ histórico de preços ------------------------------ */
-    function renderPrecos(){
+    function renderAuditoriaPrecos(){
       const f=state.filters; const prods=state.data.produtos||[]; const forns=state.data.fornecedores||[];
       const pm={};prods.forEach(p=>pm[p.id]=p.nome); const fm={};forns.forEach(x=>fm[x.id]=x.nome);
       const productsById=new Map(prods.map(p=>[String(p.id),p])); let rows=(state.data.historicoPrecos||[]).slice();
@@ -1787,7 +1785,7 @@
         const diff=x.precoNovo-x.precoAnterior; const pct=x.precoAnterior?diff/x.precoAnterior*100:0; const cls=diff<0?'var(--green)':diff>0?'var(--red)':'var(--muted)';
         return '<tr><td>'+esc(dateTimeBR(x.dataHora))+'</td><td>'+productCell(productsById.get(String(x.produtoId)),x.produtoId,x.cotacaoId)+'</td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td class="num">'+money(x.precoAnterior)+'</td><td class="num" style="font-weight:900">'+money(x.precoNovo)+'</td><td class="num" style="color:'+cls+'">'+money(diff)+'<div class="small">'+number(pct)+'%</div></td><td>'+esc(x.responsavel||'—')+'</td><td>'+esc(short(x.motivo||'',60))+'</td></tr>';
       }).join('')+'</tbody></table></div>':empty('📈','Nenhuma alteração de preço','O histórico aparece quando uma cotação é criada com preço ou quando um preço é alterado.',(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">Registrar cotação</button>':''));
-      return pageHead('Histórico de Preços',rows.length+' registro(s)','<button class="btn" onclick="app.abrirRelatorio(\'comparar\')">Comparar preços</button>')+toolbar+table+pg.html;
+      return '<section class="panel" style="margin-top:16px"><details'+(state.auditoriaPrecosAberta?' open':'')+' ontoggle="app.auditoriaPrecosToggle(this.open)"><summary style="cursor:pointer;font-weight:900">Alterações de preço — auditoria ('+rows.length+' registro(s))</summary><p class="muted" style="margin:8px 0 12px">Valor anterior, valor novo, responsável e motivo de cada alteração.</p>'+toolbar+table+pg.html+'</details></section>';
     }
 
     /* ------------------------------ compras ------------------------------ */
@@ -2146,7 +2144,7 @@
       };
       const histTodos=prods.filter(x=>norm(x.status)!=='excluido').slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
       if(!histTodos.length){
-        bloco2=panel('Histórico de preço','Gráfico com a evolução do preço nas cotações',empty('📈','Sem produtos ainda','O gráfico aparece quando houver produtos e cotações registradas.',''));
+        bloco2=panel('Histórico de preço','Gráfico com a evolução do preço nas cotações',empty('📈','Sem produtos ainda','O gráfico aparece quando houver produtos e cotações registradas.',''))+renderAuditoriaPrecos();
       } else {
         const hf=state.filters;
         if(!hf.inteligenciaHistoricoProduto || !histTodos.some(x=>x.id===hf.inteligenciaHistoricoProduto)){
@@ -2232,7 +2230,7 @@
         bloco2=panel('Histórico de preço — todos os produtos','Veja todos de uma vez · clique num produto para abrir o gráfico dele',
           histFiltros
           +(histLista.length?'<div class="hist-grade">'+histCards+'</div>':empty('📈','Nenhum produto encontrado','Ajuste a busca ou a categoria para ver os produtos.','')))
-          +detalhe;
+          +detalhe+renderAuditoriaPrecos();
       }
 
       const aprovadas=(state.data.cotacoes||[]).filter(q=>norm(q.status)==='aprovada').sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
@@ -2555,6 +2553,7 @@
       setView(v){
         if(v==='usuarios')v='visao';
         if(v==='inteligencia'||v==='comparacao'){ this.abrirRelatorio('comparar'); return; }
+        if(v==='precos'){ state.auditoriaPrecosAberta=true; this.abrirRelatorio('historico'); return; }
         if(v==='relatorios') state.relatorioAberto='';
         if((v==='configuracoes' || v==='usuarios') && !state.isAdmin){ toast('Apenas administradores.','error'); return; }
         state.view=v; location.hash=v; this.closeMenu(); window.scrollTo({top:0,behavior:'smooth'});
@@ -2566,6 +2565,7 @@
       setFilter(key,value){ state.filters[key]=value; Object.keys(state.pages).forEach(k=>state.pages[k]=1); render(); },
       histBusca(el){ const pos=el.selectionStart; state.filters.histBusca=el.value; render(); const n=document.getElementById('histBusca'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } },
       histFiltrarProduto(id){ state.filters.histProduto=id; if(id) state.filters.inteligenciaHistoricoProduto=id; render(); },
+      auditoriaPrecosToggle(aberta){ state.auditoriaPrecosAberta=!!aberta; },
       histSelecionar(id){ state.filters.inteligenciaHistoricoProduto=id; render(); const d=document.getElementById('histDetalhe'); if(d) d.scrollIntoView({behavior:'smooth',block:'start'}); },
       setPage(key,page){ state.pages[key]=page; render(); window.scrollTo({top:0,behavior:'smooth'}); },
       visaoCotacoes(status){ state.filters.cotacoesStatus=status; state.pages.cotacoes=1; this.setView('cotacoes'); },
@@ -2854,7 +2854,7 @@
         }catch(e){ toast(e.message,'error'); }
         finally{ setBusy(false); }
       },
-      viewProductPrices(id){ state.filters.precosProduto=id; state.view='precos'; location.hash='precos'; render(); },
+      viewProductPrices(id){ state.filters.precosProduto=id; state.filters.histProduto=id; state.filters.inteligenciaHistoricoProduto=id; state.auditoriaPrecosAberta=true; this.abrirRelatorio('historico'); },
 
       openQuote(id){
         if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
