@@ -113,6 +113,32 @@
     .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:11px;color:#425a6b;font-weight:700}
     .chip b{color:var(--navy)}
     .timeline{display:flex;flex-direction:column;gap:0}
+
+    /* histórico de preço — todos os produtos */
+    .hist-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .hist-filtros select,.hist-filtros input{width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px;background:#fff;color:var(--text);outline:none;min-height:41px}
+    .hist-filtros select:focus,.hist-filtros input:focus{border-color:#87a8c0;box-shadow:0 0 0 3px rgba(37,99,166,.10)}
+    .hist-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .hist-chip{border:1px solid var(--line);background:var(--soft);color:#425a6b;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer}
+    .hist-chip.ativo{background:#7c3aed;border-color:#7c3aed;color:#fff}
+    .hist-contagem{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
+    .hist-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .hist-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;cursor:pointer;min-width:0;transition:.15s}
+    .hist-card:hover{border-color:#c4b5fd;box-shadow:0 6px 18px rgba(18,50,77,.08)}
+    .hist-card.selecionado{border:2px solid #7c3aed;padding:13px}
+    .hist-card .product-cell{align-items:flex-start}
+    .hist-card .main-cell{font-size:13px;line-height:1.3}
+    .hist-meta{display:flex;align-items:center;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
+    .hist-cat{background:#f1eafd;color:#7c3aed;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800}
+    .hist-preco{margin-left:auto;font-size:17px;font-weight:900;color:var(--navy);white-space:nowrap}
+    .hist-sub{display:flex;gap:8px;align-items:baseline;font-size:11px;color:var(--muted);flex-wrap:wrap}
+    .hist-var{margin-left:auto;font-weight:900}
+    .hist-var.sobe{color:#c0392b}.hist-var.desce{color:var(--green)}
+    .hist-spark{display:block;width:100%;height:34px;margin-top:6px}
+    .hist-ver{color:#7c3aed;font-weight:900;font-size:12px;text-align:right;margin-top:2px}
+    .hist-detalhe{margin-top:16px}
+    @media (max-width:1100px){.hist-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:760px){.hist-grade{grid-template-columns:1fr}.hist-filtros{grid-template-columns:1fr}.hist-contagem{margin-left:0}}
     .timeline-item{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #e5edf3}
     .timeline-item:last-child{border-bottom:0}
     .timeline-dot{width:30px;height:30px;border-radius:50%;background:var(--blue-bg);color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:900}
@@ -1928,23 +1954,77 @@
           (offers.length?'<div class="table-wrap"><table class="table compare-rank"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Qtd cotada</th><th class="num">Unitário</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
       }
 
-      /* 2) histórico de preço por produto com gráfico */
+      /* 2) histórico de preço — todos os produtos + detalhe do selecionado */
       let bloco2;
-      const withHistory=prods.filter(x=>(state.data.historicoPrecos||[]).some(h=>h.produtoId===x.id)||(state.data.cotacoes||[]).some(q=>q.produtoId===x.id));
-      if(!withHistory.length){
-        bloco2=panel('Histórico de preço','Gráfico com a evolução do preço nas cotações',empty('📈','Sem histórico ainda','O gráfico aparece quando houver cotações registradas.',''));
+      const histPontos=function(pid){
+        let pts=(state.data.historicoPrecos||[]).filter(h=>h.produtoId===pid).map(h=>({data:String(h.dataHora||'').slice(0,10),preco:Number(h.precoNovo)||0})).filter(x=>x.preco>0);
+        if(pts.length<2) pts=(state.data.cotacoes||[]).filter(q=>q.produtoId===pid&&norm(q.status)!=='cancelada').map(q=>({data:String(q.data||'').slice(0,10),preco:Number(q.precoUnitario)||0})).filter(x=>x.preco>0);
+        pts.sort((a,b)=>a.data.localeCompare(b.data));
+        return pts;
+      };
+      const histTodos=prods.filter(x=>norm(x.status)!=='excluido').slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+      if(!histTodos.length){
+        bloco2=panel('Histórico de preço','Gráfico com a evolução do preço nas cotações',empty('📈','Sem produtos ainda','O gráfico aparece quando houver produtos e cotações registradas.',''));
       } else {
-        if(!state.filters.inteligenciaHistoricoProduto || !withHistory.some(x=>x.id===state.filters.inteligenciaHistoricoProduto)) state.filters.inteligenciaHistoricoProduto=withHistory[0].id;
-        const pid=state.filters.inteligenciaHistoricoProduto;
-        let points=(state.data.historicoPrecos||[]).filter(h=>h.produtoId===pid).map(h=>({data:String(h.dataHora||'').slice(0,10),preco:Number(h.precoNovo)||0})).filter(x=>x.preco>0);
-        if(points.length<2) points=(state.data.cotacoes||[]).filter(q=>q.produtoId===pid&&norm(q.status)!=='cancelada').map(q=>({data:String(q.data||'').slice(0,10),preco:Number(q.precoUnitario)||0})).filter(x=>x.preco>0);
-        points.sort((a,b)=>a.data.localeCompare(b.data));
+        const hf=state.filters;
+        if(!hf.inteligenciaHistoricoProduto || !histTodos.some(x=>x.id===hf.inteligenciaHistoricoProduto)){
+          const comPreco=histTodos.find(x=>histPontos(x.id).length);
+          hf.inteligenciaHistoricoProduto=(comPreco||histTodos[0]).id;
+        }
+        const pid=hf.inteligenciaHistoricoProduto;
+        const histCats=Array.from(new Set(histTodos.map(x=>x.categoria).filter(Boolean))).sort();
+        const histQ=norm(hf.histBusca||'');
+        let histLista=histTodos;
+        if(hf.histProduto) histLista=histLista.filter(x=>x.id===hf.histProduto);
+        if(histQ) histLista=histLista.filter(x=>[x.nome,x.categoria,x.especificacao].some(v=>norm(v).includes(histQ)));
+        if(hf.histCategoria) histLista=histLista.filter(x=>x.categoria===hf.histCategoria);
+        const histComPreco=histLista.filter(x=>histPontos(x.id).length).length;
+        const histSpark=function(pts){
+          if(!pts.length) return '<div class="hist-spark"></div>';
+          const W=260,H=34,pad=5;
+          const vals=pts.map(x=>x.preco), mn=Math.min(...vals), mx=Math.max(...vals);
+          const X=i=>pts.length===1?W/2:pad+i*(W-2*pad)/(pts.length-1);
+          const Y=v=>mx===mn?H/2:H-pad-((v-mn)/(mx-mn))*(H-2*pad);
+          const line=pts.map((x,i)=>X(i).toFixed(1)+','+Y(x.preco).toFixed(1)).join(' ');
+          return '<svg class="hist-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+            +(pts.length>1?'<polyline points="'+line+'" fill="none" stroke="#12324d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>':'')
+            +pts.map((x,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.preco).toFixed(1)+'" r="3.5" fill="#c8a24a" stroke="#12324d" stroke-width="1.5"/>').join('')
+            +'</svg>';
+        };
+        const histCards=histLista.map(x=>{
+          const pts=histPontos(x.id);
+          const vals=pts.map(v=>v.preco);
+          const ultimo=vals.length?vals[vals.length-1]:0, menor=vals.length?Math.min(...vals):0, primeiro=vals.length?vals[0]:0;
+          const variacao=(primeiro&&vals.length>1)?((ultimo-primeiro)/primeiro*100):null;
+          const unid=['m²','kg','L','l'].includes(String(x.unidade||''))?' /'+esc(x.unidade):'';
+          return '<article class="hist-card'+(x.id===pid?' selecionado':'')+'" onclick="app.histSelecionar(\''+jsq(x.id)+'\')" title="Ver gráfico de '+escAttr(x.nome)+'">'
+            +productCell(x,x.id)
+            +'<div class="hist-meta">'+(x.categoria?'<span class="hist-cat">'+esc(x.categoria)+'</span>':'<span></span>')
+            +(pts.length?'<span class="hist-preco">'+money(ultimo)+unid+'</span>':'<span class="hist-preco" style="font-size:13px;color:var(--muted)">Sem preço</span>')+'</div>'
+            +(pts.length
+              ?'<div class="hist-sub"><span>menor '+money(menor)+' · '+pts.length+' registro(s)</span>'
+                +(variacao!==null?'<span class="hist-var '+(variacao>0?'sobe':variacao<0?'desce':'')+'">'+(variacao>0?'+':'')+number(variacao)+'%</span>':'')
+                +'</div>'
+              :'<div class="hist-sub"><span>Sem registro de preço ainda</span></div>')
+            +histSpark(pts)
+            +'<div class="hist-ver">Ver gráfico ›</div></article>';
+        }).join('');
+        const histFiltros='<div class="hist-filtros">'
+          +'<select onchange="app.histFiltrarProduto(this.value)"><option value="">Todos os produtos</option>'
+          +histTodos.map(x=>'<option value="'+escAttr(x.id)+'" '+(hf.histProduto===x.id?'selected':'')+'>'+esc(x.nome)+'</option>').join('')+'</select>'
+          +'<input id="histBusca" placeholder="Buscar produto..." value="'+escAttr(hf.histBusca||'')+'" oninput="app.histBusca(this)">'
+          +'<select onchange="app.setFilter(\'histCategoria\',this.value)"><option value="">Todas as categorias</option>'
+          +histCats.map(c=>'<option '+(hf.histCategoria===c?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>'
+          +'<div class="hist-chips"><button type="button" class="hist-chip'+(!hf.histCategoria?' ativo':'')+'" onclick="app.setFilter(\'histCategoria\',\'\')">Todos</button>'
+          +histCats.map(c=>'<button type="button" class="hist-chip'+(hf.histCategoria===c?' ativo':'')+'" onclick="app.setFilter(\'histCategoria\',\''+jsq(c)+'\')">'+esc(c)+'</button>').join('')
+          +'<span class="hist-contagem">'+histComPreco+' produto(s) com preço</span></div>';
+        const points=histPontos(pid);
         const precos=points.map(x=>x.preco);
         const menor=precos.length?Math.min(...precos):0, maior=precos.length?Math.max(...precos):0;
         const media=precos.length?precos.reduce((a,b)=>a+b,0)/precos.length:0;
         const ultimo=precos.length?precos[precos.length-1]:0, primeiro=precos.length?precos[0]:0;
         const variacao=primeiro?((ultimo-primeiro)/primeiro*100):0;
-        let chart='<p class="muted">Preço registrado: <b>'+money(ultimo)+'</b> — registre mais cotações deste produto para formar o gráfico.</p>';
+        let chart='<p class="muted">'+(points.length?'Preço registrado: <b>'+money(ultimo)+'</b> — registre mais cotações deste produto para formar o gráfico.':'Sem registro de preço deste produto ainda — o gráfico aparece quando houver cotação registrada.')+'</p>';
         if(points.length>=2){
           const W=720,H=220,pad=36, min=menor===maior?menor*0.9:menor, max=menor===maior?maior*1.1:maior;
           const X=i=>pad+i*(W-2*pad)/(points.length-1), Y=v=>H-pad-((v-min)/(max-min))*(H-2*pad);
@@ -1956,13 +2036,21 @@
               +'<text x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5b7080">'+esc(dateBR(x.data).slice(0,5))+'</text>').join('')
             +'</svg>';
         }
-        bloco2=panel('Histórico de preço','Evolução do preço unitário ao longo das cotações',
-          '<div class="toolbar">'+intelProductSelect('inteligenciaHistoricoProduto',withHistory,pid)+'</div><div style="margin-bottom:12px">'+productCell(byId(prods,pid),pid)+'</div>'
-          +'<div class="grid three" style="margin-bottom:14px">'
-          +'<section class="stat"><div class="label">Menor preço</div><div class="value" style="color:var(--green)">'+money(menor)+'</div><div class="hint">'+points.length+' registro(s)</div></section>'
-          +'<section class="stat"><div class="label">Preço médio</div><div class="value">'+money(media)+'</div><div class="hint">média dos registros</div></section>'
-          +'<section class="stat"><div class="label">Último preço</div><div class="value">'+money(ultimo)+'</div><div class="hint">'+(variacao>0?'▲ +':variacao<0?'▼ ':'')+number(variacao)+'% desde o primeiro registro</div></section></div>'
-          +chart);
+        const detalhe='<div class="hist-detalhe" id="histDetalhe">'
+          +panel('Produto selecionado','O detalhe continua igual — gráfico, menor, médio e último preço',
+            '<div style="margin-bottom:12px">'+productCell(byId(prods,pid),pid)+'</div>'
+            +(points.length
+              ?'<div class="grid three" style="margin-bottom:14px">'
+                +'<section class="stat"><div class="label">Menor preço</div><div class="value" style="color:var(--green)">'+money(menor)+'</div><div class="hint">'+points.length+' registro(s)</div></section>'
+                +'<section class="stat"><div class="label">Preço médio</div><div class="value">'+money(media)+'</div><div class="hint">média dos registros</div></section>'
+                +'<section class="stat"><div class="label">Último preço</div><div class="value">'+money(ultimo)+'</div><div class="hint">'+(variacao>0?'▲ +':variacao<0?'▼ ':'')+number(variacao)+'% desde o primeiro registro</div></section></div>'
+              :'')
+            +chart)
+          +'</div>';
+        bloco2=panel('Histórico de preço — todos os produtos','Veja todos de uma vez · clique num produto para abrir o gráfico dele',
+          histFiltros
+          +(histLista.length?'<div class="hist-grade">'+histCards+'</div>':empty('📈','Nenhum produto encontrado','Ajuste a busca ou a categoria para ver os produtos.','')))
+          +detalhe;
       }
 
       const aprovadas=(state.data.cotacoes||[]).filter(q=>norm(q.status)==='aprovada').sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
@@ -2203,6 +2291,9 @@
       toggleMenu(){ $('#sidebar').classList.toggle('open'); $('#overlay').classList.toggle('hidden',!$('#sidebar').classList.contains('open')); },
       closeMenu(){ $('#sidebar').classList.remove('open'); $('#overlay').classList.add('hidden'); },
       setFilter(key,value){ state.filters[key]=value; Object.keys(state.pages).forEach(k=>state.pages[k]=1); render(); },
+      histBusca(el){ const pos=el.selectionStart; state.filters.histBusca=el.value; render(); const n=document.getElementById('histBusca'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } },
+      histFiltrarProduto(id){ state.filters.histProduto=id; if(id) state.filters.inteligenciaHistoricoProduto=id; render(); },
+      histSelecionar(id){ state.filters.inteligenciaHistoricoProduto=id; render(); const d=document.getElementById('histDetalhe'); if(d) d.scrollIntoView({behavior:'smooth',block:'start'}); },
       setPage(key,page){ state.pages[key]=page; render(); window.scrollTo({top:0,behavior:'smooth'}); },
       visaoCotacoes(status){ state.filters.cotacoesStatus=status; state.pages.cotacoes=1; this.setView('cotacoes'); },
       visaoFornecedores(categoria){ state.filters.fornecedoresCategoria=categoria; state.pages.fornecedores=1; this.setView('fornecedores'); },
