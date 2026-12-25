@@ -557,27 +557,34 @@
     .stat.gasto-realizado .value{color:#15803d}
     .stat.gasto-pendente .value{color:#b45309}
     .gasto-proporcao{height:16px;border-radius:999px;overflow:hidden;display:flex;background:#fbbf24;margin:2px 0 8px}
-    .gasto-proporcao .real{background:#16a34a;height:100%;min-width:0}
+    .gasto-proporcao .entregue{background:#16a34a;height:100%;min-width:0}
+    .gasto-proporcao .transito{background:#2563eb;height:100%;min-width:0}
     .gasto-proporcao .pend{background:#fbbf24;height:100%;min-width:0}
     .gasto-legenda{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font-size:12px;font-weight:900;margin-bottom:16px}
-    .gasto-legenda .real{color:#15803d}
+    .gasto-legenda .entregue{color:#15803d}
+    .gasto-legenda .transito{color:#1d4ed8}
+    .txt-entregue{color:#15803d;font-weight:900}
+    .txt-transito{color:#1d4ed8;font-weight:900}
     .gasto-legenda .pend{color:#b45309}
     .desc-pendente-meta{color:#b45309;font-weight:900}
     .desc-col .barra{display:flex;flex-direction:column;overflow:hidden;background:#fbbf24}
     .desc-col .barra .seg-pend{background:#fbbf24;width:100%}
-    .desc-col .barra .seg-real{background:#16a34a;width:100%}
+    .desc-col .barra .seg-transito{background:#2563eb;width:100%}
+    .desc-col .barra .seg-entregue{background:#16a34a;width:100%}
     .desc-col.sel .barra{box-shadow:0 0 0 3px #dc2626}
     .desc-col:hover .barra{filter:brightness(.96)}
     .desc-status{display:inline-block;font-size:12px;font-weight:950;padding:7px 14px;border-radius:999px;white-space:nowrap}
     .desc-status.entregue{background:#dcfce7;color:#15803d}
-    .desc-status.transito{background:#dcfce7;color:#15803d}
+    .desc-status.transito{background:#dbeafe;color:#1d4ed8}
     .desc-status.pendente{background:#fef3c7;color:#b45309}
     .desc-status.atrasada{background:#fee2e2;color:#b91c1c}
     .desc-compra .conta{font-size:12px;margin-top:4px;white-space:nowrap}
     .desc-compra .conta.sim{color:#15803d}
+    .desc-compra .conta.transito{color:#1d4ed8}
     .desc-compra .conta.nao{color:#b45309}
     .desc-compras-total .detalhe{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
     .desc-compras-total .detalhe .real{color:#bbf7d0}
+    .desc-compras-total .detalhe .transito{color:#bfdbfe}
     .desc-compras-total .detalhe .pend{color:#fde68a}
     .visaoA-pendente{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;text-align:left;background:#fffbeb;border:1px solid #f59e0b;border-left:6px solid #f59e0b;border-radius:14px;padding:13px 16px;margin-bottom:16px;cursor:pointer;font-family:inherit;color:#92400e;font-size:14px}
     .visaoA-pendente:hover{background:#fef3c7}
@@ -1075,7 +1082,8 @@
     function statusKey(s){
       const n = norm(s);
       if(/^(excluido|excluida)/.test(n)) return 'excluido';
-      if(/^(ativo|ativa|aprovada|aprovado|entregue|em transito|recebida|concluida|concluido)/.test(n)) return 'ok';
+      if(/^em transito/.test(n)) return 'info';
+      if(/^(ativo|ativa|aprovada|aprovado|entregue|recebida|concluida|concluido)/.test(n)) return 'ok';
       if(/^(inativo|inativa|rejeitada|rejeitado|recusado|recusada|bloqueado|bloqueada|cancelada|cancelado|atrasada)/.test(n)) return 'bad';
       if(/^(aguardando|em analise|pendente|em elaboracao)/.test(n)) return 'warn';
       if(/^(recebida|recebido)/.test(n)) return 'info';
@@ -1177,12 +1185,12 @@
     function compraRealizada(c){ return compraEntregue(c)||compraEmTransito(c); }
     function compraCancelada(c){ return situacaoCompraValor(c&&c.situacao)==='Cancelada'; }
     function resumoCompras(lista){
-      const r={realizado:0,pendente:0,total:0,nRealizado:0,nPendente:0,nEntregue:0,nTransito:0,nAtrasada:0,n:0};
+      const r={realizado:0,entregue:0,transito:0,pendente:0,total:0,nRealizado:0,nPendente:0,nEntregue:0,nTransito:0,nAtrasada:0,n:0};
       (lista||[]).forEach(c=>{
         if(compraCancelada(c)) return;
         const v=Number(c.precoTotal)||0;
         r.n++;
-        if(compraRealizada(c)){ r.realizado=round2(r.realizado+v); r.nRealizado++; if(compraEmTransito(c)) r.nTransito++; else r.nEntregue++; }
+        if(compraRealizada(c)){ r.realizado=round2(r.realizado+v); r.nRealizado++; if(compraEmTransito(c)){ r.transito=round2(r.transito+v); r.nTransito++; } else { r.entregue=round2(r.entregue+v); r.nEntregue++; } }
         else { r.pendente=round2(r.pendente+v); r.nPendente++; if(compraAtrasada(c)) r.nAtrasada++; }
       });
       r.total=round2(r.realizado+r.pendente);
@@ -1190,8 +1198,8 @@
     }
     function detalheRealizado(r){
       const partes=[];
-      if(r.nEntregue) partes.push(r.nEntregue+' entregue(s)');
-      if(r.nTransito) partes.push(r.nTransito+' em trânsito (já pago)');
+      if(r.nEntregue) partes.push('<span class="txt-entregue">'+r.nEntregue+' entregue(s)</span>');
+      if(r.nTransito) partes.push('<span class="txt-transito">'+r.nTransito+' em trânsito (já pago)</span>');
       return partes.length?partes.join(' · '):'nenhuma entregue ou em trânsito';
     }
     function detalhePendente(r){
@@ -1202,15 +1210,16 @@
       return partes.length?partes.join(' · '):'nenhuma pendente de pagamento';
     }
     function cardsResumoCompras(r,totalHint){
-      const pctReal=r.total?r.realizado/r.total*100:0;
+      const pctEntregue=r.total?(r.entregue||0)/r.total*100:0;
+      const pctTransito=r.total?(r.transito||0)/r.total*100:0;
       const pctPend=r.total?r.pendente/r.total*100:0;
       return '<div class="grid three gasto-cards">'
         +'<section class="stat gasto-realizado"><div class="label">Gasto realizado \u2713</div><div class="value is-money">'+money(r.realizado)+'</div><div class="hint">'+detalheRealizado(r)+' \u00b7 conta no gasto</div></section>'
         +'<section class="stat gasto-pendente"><div class="label">Pendente de pagamento</div><div class="value is-money">'+money(r.pendente)+'</div><div class="hint">'+detalhePendente(r)+' \u00b7 ainda n\u00e3o conta</div></section>'
         +'<section class="stat gasto-total"><div class="label">Total comprometido</div><div class="value is-money">'+money(r.total)+'</div><div class="hint">'+r.n+' compra(s) \u00b7 '+(totalHint||'realizado + pendente de pagamento')+'</div></section>'
         +'</div>'
-        +(r.total?'<div class="gasto-proporcao" title="Realizado '+escAttr(money(r.realizado))+' \u00b7 Pendente de pagamento '+escAttr(money(r.pendente))+'"><span class="real" style="width:'+pctReal+'%"></span><span class="pend" style="width:'+pctPend+'%"></span></div>'
-          +'<div class="gasto-legenda"><span class="real">\u25a0 Realizado '+number(pctReal)+'%</span><span class="pend">\u25a0 Pendente de pagamento '+number(pctPend)+'%</span></div>':'');
+        +(r.total?'<div class="gasto-proporcao" title="Entregue '+escAttr(money(r.entregue||0))+' \u00b7 Em trânsito (já pago) '+escAttr(money(r.transito||0))+' \u00b7 Pendente de pagamento '+escAttr(money(r.pendente))+'"><span class="entregue" style="width:'+pctEntregue+'%"></span><span class="transito" style="width:'+pctTransito+'%"></span><span class="pend" style="width:'+pctPend+'%"></span></div>'
+          +'<div class="gasto-legenda"><span class="entregue">\u25a0 Entregue '+number(pctEntregue)+'%</span><span class="transito">\u25a0 Em trânsito (já pago) '+number(pctTransito)+'%</span><span class="pend">\u25a0 Pendente de pagamento '+number(pctPend)+'%</span></div>':'');
     }
     function field(name,label,value,type,opts){
       opts=opts||{};
@@ -1963,10 +1972,10 @@
       const totalRealizadoGeral=resumoGeral.realizado||1;
       const porForn={};
       compras.forEach(c=>{
-        if(!porForn[c.fornecedorId]) porForn[c.fornecedorId]={id:c.fornecedorId,realizado:0,pendente:0,total:0,n:0,nRealizado:0,nPendente:0,nEntregue:0,nTransito:0,nAtrasada:0};
+        if(!porForn[c.fornecedorId]) porForn[c.fornecedorId]={id:c.fornecedorId,realizado:0,entregue:0,transito:0,pendente:0,total:0,n:0,nRealizado:0,nPendente:0,nEntregue:0,nTransito:0,nAtrasada:0};
         const r=porForn[c.fornecedorId]; const v=Number(c.precoTotal)||0;
         r.n++; r.total=round2(r.total+v);
-        if(compraRealizada(c)){ r.realizado=round2(r.realizado+v); r.nRealizado++; if(compraEmTransito(c)) r.nTransito++; else r.nEntregue++; }
+        if(compraRealizada(c)){ r.realizado=round2(r.realizado+v); r.nRealizado++; if(compraEmTransito(c)){ r.transito=round2(r.transito+v); r.nTransito++; } else { r.entregue=round2(r.entregue+v); r.nEntregue++; } }
         else { r.pendente=round2(r.pendente+v); r.nPendente++; if(compraAtrasada(c)) r.nAtrasada++; }
       });
       const ranking=Object.values(porForn).sort((a,b)=>b.realizado-a.realizado||b.pendente-a.pendente||b.total-a.total);
@@ -1998,10 +2007,10 @@
       dele.forEach(c=>{
         const k=descontoChave(c.data,periodo);
         if(!k) return;
-        if(!grupos[k.chave]) grupos[k.chave]={chave:k.chave,rotulo:k.rotulo,realizado:0,pendente:0,total:0,n:0,nRealizado:0,nPendente:0,nEntregue:0,nTransito:0,nAtrasada:0};
+        if(!grupos[k.chave]) grupos[k.chave]={chave:k.chave,rotulo:k.rotulo,realizado:0,entregue:0,transito:0,pendente:0,total:0,n:0,nRealizado:0,nPendente:0,nEntregue:0,nTransito:0,nAtrasada:0};
         const g=grupos[k.chave]; const v=Number(c.precoTotal)||0;
         g.n++; g.total=round2(g.total+v);
-        if(compraRealizada(c)){ g.realizado=round2(g.realizado+v); g.nRealizado++; if(compraEmTransito(c)) g.nTransito++; else g.nEntregue++; }
+        if(compraRealizada(c)){ g.realizado=round2(g.realizado+v); g.nRealizado++; if(compraEmTransito(c)){ g.transito=round2(g.transito+v); g.nTransito++; } else { g.entregue=round2(g.entregue+v); g.nEntregue++; } }
         else { g.pendente=round2(g.pendente+v); g.nPendente++; if(compraAtrasada(c)) g.nAtrasada++; }
       });
       const lista=Object.values(grupos).sort((a,b)=>a.chave.localeCompare(b.chave)).slice(periodo==='anual'?-8:-12);
@@ -2009,11 +2018,12 @@
       const max=Math.max(1,...lista.map(g=>g.total));
       const chart='<div class="desc-chart">'+lista.map(g=>{
         const altura=Math.max(5,Math.round(g.total/max*130));
-        const pctReal=g.total?g.realizado/g.total*100:0;
+        const pctEntregue=g.total?g.entregue/g.total*100:0;
+        const pctTransito=g.total?g.transito/g.total*100:0;
         const pctPend=g.total?g.pendente/g.total*100:0;
-        return '<button type="button" class="desc-col'+(g.chave===sel.chave?' sel':'')+'" onclick="app.descontoSelecionar(\''+jsq(g.chave)+'\')" title="'+escAttr(g.rotulo)+': realizado '+escAttr(money(g.realizado))+' · pendente de pagamento '+escAttr(money(g.pendente))+' · total '+escAttr(money(g.total))+'">'
+        return '<button type="button" class="desc-col'+(g.chave===sel.chave?' sel':'')+'" onclick="app.descontoSelecionar(\''+jsq(g.chave)+'\')" title="'+escAttr(g.rotulo)+': entregue '+escAttr(money(g.entregue))+' · em trânsito (já pago) '+escAttr(money(g.transito))+' · pendente de pagamento '+escAttr(money(g.pendente))+' · total '+escAttr(money(g.total))+'">'
         +'<span class="val" style="display:block">'+esc(short(money(g.total),14))+' total</span>'
-        +'<span class="barra" style="display:flex;height:'+altura+'px"><span class="seg-pend" style="height:'+pctPend+'%"></span><span class="seg-real" style="height:'+pctReal+'%"></span></span>'
+        +'<span class="barra" style="display:flex;height:'+altura+'px"><span class="seg-pend" style="height:'+pctPend+'%"></span><span class="seg-transito" style="height:'+pctTransito+'%"></span><span class="seg-entregue" style="height:'+pctEntregue+'%"></span></span>'
         +'<span class="lbl" style="display:block">'+esc(g.rotulo)+'</span></button>';
       }).join('')+'</div>';
       const realizadoPeriodoTodos=round2(compras.filter(c=>{const k=descontoChave(c.data,periodo);return k&&k.chave===sel.chave&&compraRealizada(c);})
@@ -2039,15 +2049,15 @@
           +'<div class="meta">'+esc(dateBR(c.data))+' · '+esc(qtd)+' × '+money(c.precoUnitario)+(frete?' + frete '+money(frete):'')+'</div></div>'
           +'<span class="desc-status '+seloClasse+'">'+seloTexto+'</span>'
           +'<div class="lado"><div class="valor">'+money(valor)+'</div><div class="pct">'+number(pct)+'% do total</div>'
-          +'<div class="conta '+(realizada?'sim':'nao')+'">'+(realizada?'conta no gasto':'não conta ainda')+'</div></div></div>';
+          +'<div class="conta '+(compraEmTransito(c)?'transito':realizada?'sim':'nao')+'">'+(realizada?'conta no gasto':'não conta ainda')+'</div></div></div>';
       }).join('');
       const secaoCompras='<section class="panel desc-compras"><div class="desc-compras-cabeca">'
         +'<span class="desc-compras-titulo">'+esc(tituloCompras)+'</span>'
         +'<span class="desc-compras-badge">'+comprasPeriodo.length+' compra'+(comprasPeriodo.length===1?'':'s')+'</span></div>'
         +(comprasPeriodo.length
-          ?'<p class="desc-compras-sub">Realizado '+money(sel.realizado)+' · Pendente de pagamento '+money(sel.pendente)+' · Total '+money(sel.total)+'</p>'
+          ?'<p class="desc-compras-sub"><span class="txt-entregue">Entregue '+money(sel.entregue)+'</span> · <span class="txt-transito">Em trânsito (já pago) '+money(sel.transito)+'</span> · Pendente de pagamento '+money(sel.pendente)+' · Total '+money(sel.total)+'</p>'
             +linhasCompras
-            +'<div class="desc-compras-total"><span>Total d'+artigoPeriodo+' '+nomePeriodo+'<span class="detalhe"><span class="real">✓ Realizado '+money(sel.realizado)+'</span><span class="pend">Pendente de pagamento '+money(sel.pendente)+'</span></span></span><span class="valor">'+money(sel.total)+'</span></div>'
+            +'<div class="desc-compras-total"><span>Total d'+artigoPeriodo+' '+nomePeriodo+'<span class="detalhe"><span class="real">✓ Entregue '+money(sel.entregue)+'</span><span class="transito">🚚 Em trânsito (já pago) '+money(sel.transito)+'</span><span class="pend">Pendente de pagamento '+money(sel.pendente)+'</span></span></span><span class="valor">'+money(sel.total)+'</span></div>'
           :'<p class="desc-compras-sub">Nenhuma compra registrada neste período. Clique em outra barra do gráfico para ver as compras de outro período.</p>')
         +'</section>';
       return '<button type="button" class="desc-voltar" onclick="app.descontoVoltar()">← Fornecedores para pedir desconto</button>'
@@ -2063,7 +2073,7 @@
              :'<div class="value" style="font-size:20px">—</div><div class="hint">Nenhuma cotação comparável mais barata</div>')
         +'</section></div>'
         +botoes
-        +panel('Quanto gastou por '+nomePeriodo,'Barra dividida: verde = realizado (entregue ou em trânsito já pago) · âmbar = pendente de pagamento (não conta ainda) · clique numa barra para ver o período',chart)
+        +panel('Quanto gastou por '+nomePeriodo,'Barra dividida: verde = entregue · azul = em trânsito (já pago, conta no gasto) · âmbar = pendente de pagamento (não conta ainda) · clique numa barra para ver o período',chart)
         +'<div class="grid three" style="margin-top:16px">'
         +'<section class="stat gasto-realizado"><div class="label">Gasto realizado em '+esc(sel.rotulo)+'</div><div class="value is-money">'+money(sel.realizado)+'</div><div class="hint">'+number(sel.realizado/realizadoPeriodoTodos*100)+'% do gasto realizado de todos no período'+(sel.pendente?' · '+money(sel.pendente)+' pendente de pagamento':'')+'</div></section>'
         +'<section class="stat"><div class="label">Compras em '+esc(sel.rotulo)+'</div><div class="value">'+sel.n+'</div><div class="hint">'+detalheRealizado(sel)+' · '+detalhePendente(sel)+'</div></section>'
