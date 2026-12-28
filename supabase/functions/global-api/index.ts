@@ -132,6 +132,7 @@ async function oportunidadeAction(fn,args,requestId){
  }
  if(fn==='registrarOportunidade')return runModule('fornecedores','registrarOportunidade',args,admin,requestId);
  if(fn==='descartarOportunidade')return runModule('fornecedores','descartarOportunidade',args,admin,requestId);
+ if(['salvarFornecedor','salvarProduto','salvarCotacao','salvarCompra'].includes(fn))return runModule('fornecedores',fn,args,admin,requestId);
  throw Error('Operação de oportunidade indisponível.');
 }
 Deno.serve(async req=>{
