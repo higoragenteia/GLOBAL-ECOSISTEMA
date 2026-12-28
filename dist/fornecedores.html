@@ -1877,12 +1877,12 @@
       if(!lista.length) return head+empty('★','Nenhuma oportunidade aguardando','Quando a pesquisa de segunda, quarta e sexta achar um preço menor comprovado, ele aparece aqui para você aprovar ou descartar.');
       const cards=lista.map(o=>{
         const prod=byId(state.data.produtos,o.produtoId);
-        const img=productImageUrl(o.imagem||(prod&&prod.imagem),400);
+        const img=productImageUrl((prod&&prod.imagem)||o.imagem,400)||productImageUrl(o.imagem,400);
         const eco=(Number(o.precoAtual)||0)-(Number(o.precoAchado)||0);
         const pct=o.precoAtual?Math.round(eco/o.precoAtual*1000)/10:0;
         const whats=whatsappLink(o);
         const contato=o.contato?esc(o.contato):'';
-        return '<article class="opo-card"><div class="opo-top"><div class="opo-img">'+(img?'<img loading="lazy" src="'+escAttr(img)+'" alt="'+escAttr(o.produto)+'" onerror="this.remove()">':'📦')+'</div><div style="min-width:0"><div class="opo-loja">'+esc(o.loja)+'</div><div class="opo-local">'+esc([o.bairro,o.cidade].filter(Boolean).join(' · ')||'Recife/PE')+'</div><div class="opo-prod">'+esc(o.produto)+'</div></div></div>'
+        return '<article class="opo-card"><div class="opo-top"><div class="opo-img">'+(img?'<img loading="lazy" src="'+escAttr(img)+'" alt="'+escAttr(o.produto)+'" onerror="app.opoImgErro(this,\''+jsq(o.id)+'\')">':'📦')+'</div><div style="min-width:0"><div class="opo-loja">'+esc(o.loja)+'</div><div class="opo-local">'+esc([o.bairro,o.cidade].filter(Boolean).join(' · ')||'Recife/PE')+'</div><div class="opo-prod">'+esc(o.produto)+'</div></div></div>'
           +'<div class="opo-precos"><div class="opo-preco"><span>Seu preço atual'+(o.fornecedorAtual?' · '+esc(o.fornecedorAtual):'')+'</span><b>'+money(o.precoAtual)+'</b><span>por '+esc(o.unidade||'un')+'</span></div>'
           +'<div class="opo-preco achado"><span>Preço achado</span><b>'+money(o.precoAchado)+'</b><span>por '+esc(o.unidade||'un')+(o.quantidade?' · qtd. '+number(o.quantidade):'')+'</span></div></div>'
           +'<span class="opo-eco">Economiza '+money(eco)+'/'+esc(o.unidade||'un')+' · '+number(pct)+'%</span>'
@@ -2579,6 +2579,14 @@
       descontoSelecionar(k){ state.descontoSelecionado=k; render(); },
       descontoAbrirFornecedor(id){ state.descontoFornecedor=id; state.descontoSelecionado=''; window.scrollTo({top:0,behavior:'smooth'}); render(); },
       descontoVoltar(){ state.descontoFornecedor=''; state.descontoSelecionado=''; window.scrollTo({top:0,behavior:'smooth'}); render(); },
+      opoImgErro(imgEl,opoId){
+        const o=((state.data&&state.data.oportunidades)||[]).find(x=>String(x.id)===String(opoId));
+        const prod=o?byId(state.data.produtos,o.produtoId):null;
+        const urls=[productImageUrl(prod&&prod.imagem,400),productImageUrl(o&&o.imagem,400)].filter((u,i,a)=>u&&a.indexOf(u)===i);
+        const next=urls.find(u=>u!==imgEl.src&&u!==imgEl.dataset.tentou);
+        if(next&&!imgEl.dataset.tentou){ imgEl.dataset.tentou=imgEl.src; imgEl.src=next; return; }
+        imgEl.outerHTML='📦';
+      },
       async aprovarOportunidade(id){
         if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
         if(!confirm('Aprovar esta oportunidade? O fornecedor entra em Fornecedores e a cotação dele fica registrada.')) return;

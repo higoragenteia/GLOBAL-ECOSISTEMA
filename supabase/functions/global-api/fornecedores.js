@@ -1441,6 +1441,14 @@ function salvarCompra(payload) {
   return { ok: true, item: mapCompra_(row) };
 }
 
+function imagemOportunidade_(p, product) {
+  const img = safeText_(p && p.imagem, 45000);
+  if (!img) return (product && product.imagem) || '';
+  // Imagem embutida (data:) igual ao início da foto do produto = foto do cadastro:
+  // usa a foto completa do produto, nunca uma cópia cortada.
+  if (/^data:image\//i.test(img) && product && product.imagem && String(product.imagem).indexOf(img.slice(0, 200)) === 0) return product.imagem;
+  return img;
+}
 function registrarOportunidade(payload) {
   const user = requireRole_(['ADMIN']);
   const p = payload || {};
@@ -1468,6 +1476,8 @@ function registrarOportunidade(payload) {
         if (safeText_(p.confiabilidade, 60)) obj['Confiabilidade'] = safeText_(p.confiabilidade, 60);
         if (safeText_(p.analiseConfiabilidade, 2000)) obj['Análise de confiabilidade'] = safeText_(p.analiseConfiabilidade, 2000);
         if (safeText_(p.cnpj, 30)) obj['CNPJ'] = cnpjDigits_(p.cnpj);
+        const imgNova = imagemOportunidade_(p, product);
+        if (imgNova) obj['Imagem'] = imgNova;
         obj['Atualizado em'] = now_();
         writeObject_('OPORTUNIDADES', obj, 'ID oportunidade', existente.id);
         return { ok: true, duplicada: true, item: mapOportunidade_(obj) };
@@ -1479,7 +1489,7 @@ function registrarOportunidade(payload) {
   const row = {
     'ID oportunidade': id, 'Status': 'Pendente', 'ID produto': product.id,
     'Produto': safeText_(p.produto, 300) || product.nome,
-    'Imagem': safeText_(p.imagem, 1000) || product.imagem || '',
+    'Imagem': imagemOportunidade_(p, product),
     'Loja / Fornecedor': loja, 'Categoria': safeText_(p.categoria, 200) || product.categoria || '',
     'Bairro': safeText_(p.bairro, 120), 'Cidade': safeText_(p.cidade, 120) || 'Recife/PE',
     'Contato': safeText_(p.contato, 200), 'Telefone / WhatsApp': safeText_(p.telefone || p.whatsapp, 100),
