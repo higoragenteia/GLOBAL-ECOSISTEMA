@@ -18,14 +18,14 @@ const CFG = Object.freeze({
   SHEETS: {
     FORNECEDORES: ['ID','Fornecedor / Empresa','Categoria / Segmento','Contato','Telefone / WhatsApp','E-mail','Website / Catálogo','Condições de pagamento','Observações','Status','Atualizado em','Razão Social','CNPJ','Inscrição Estadual','Endereço','Descontos comerciais','Entrega/Retirada','Prazo de entrega'],
     PRODUTOS: ['ID produto','Descrição do produto / serviço','Categoria','Unidade','Especificação','Status','Observações','Atualizado em','Imagem'],
-    COTACOES: ['ID cotação','ID produto','ID fornecedor','Descrição','Quantidade','Unidade','Preço unitário (R$)','Desconto (%)','Frete (R$)','Preço total (R$)','Data da cotação','Validade','Forma pagamento','Prazo entrega','Status','Responsável','Observações','Link da proposta','Motivo da escolha','Vencedor','Atualizado em','Peso unitário (kg)'],
+    COTACOES: ['ID cotação','ID produto','ID fornecedor','Descrição','Quantidade','Unidade','Preço unitário (R$)','Desconto (%)','Frete (R$)','Preço total (R$)','Data da cotação','Validade','Forma pagamento','Prazo entrega','Status','Responsável','Observações','Link da proposta','Motivo da escolha','Vencedor','Atualizado em','Peso unitário (kg)','IPI (%)'],
     HISTORICO_PRECOS: ['ID registro','ID cotação','ID produto','ID fornecedor','Preço anterior (R$)','Preço novo (R$)','Data / Hora','Responsável','Motivo'],
     HISTORICO_ACOES: ['ID evento','Data / Hora','Usuário','Ação','Tabela','ID registro','Descrição anterior','Descrição nova'],
     CONFIGURACOES: ['Chave','Valor','Descrição'],
     USUARIOS: ['E-mail','Nome','Perfil','Status','Último acesso','Atualizado em','SenhaHash','SenhaSalt','Solicitado em','Aprovado por','Aprovado em'],
     SESSOES: ['TokenHash','Email','ExpiraEm','Revogada','CriadaEm'],
     OPORTUNIDADES: ['ID oportunidade','Status','ID produto','Produto','Imagem','Loja / Fornecedor','Categoria','Bairro','Cidade','Contato','Telefone / WhatsApp','E-mail','Website / Catálogo','Endereço','CNPJ','Preço atual (R$)','Fornecedor atual','Preço achado (R$)','Quantidade','Unidade','Peso unitário (kg)','Frete (R$)','Link da loja','Observações','Chave','ID fornecedor aprovado','ID cotação aprovada','Criado em','Atualizado em','Confiabilidade','Análise de confiabilidade'],
-    COMPRAS: ['ID compra','Data','ID fornecedor','ID produto','Quantidade','Preço unitário (R$)','Preço total (R$)','Frete (R$)','Responsável','Número do pedido','Número da nota fiscal','Situação da entrega','Observações','ID cotação','Atualizado em','Unidade','Peso unitário (kg)']
+    COMPRAS: ['ID compra','Data','ID fornecedor','ID produto','Quantidade','Preço unitário (R$)','Preço total (R$)','Frete (R$)','Responsável','Número do pedido','Número da nota fiscal','Situação da entrega','Observações','ID cotação','Atualizado em','Unidade','Peso unitário (kg)','IPI (%)']
   },
   QUOTE_STATUS: ['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'],
   DELIVERY_STATUS: ['Pendente','Em trânsito','Entregue','Atrasada','Cancelada'],
@@ -666,6 +666,7 @@ function mapCotacao_(o) {
     unidade: str_(o['Unidade']),
     precoUnitario: num_(o['Preço unitário (R$)']),
     desconto: num_(o['Desconto (%)']),
+    ipi: num_(o['IPI (%)']),
     frete: num_(o['Frete (R$)']),
     precoTotal: num_(o['Preço total (R$)']),
     data: dateStr_(o['Data da cotação']),
@@ -728,6 +729,7 @@ function mapCompra_(o) {
     produtoId: str_(o['ID produto']),
     quantidade: num_(o['Quantidade']),
     precoUnitario: num_(o['Preço unitário (R$)']),
+    ipi: num_(o['IPI (%)']),
     precoTotal: num_(o['Preço total (R$)']),
     frete: num_(o['Frete (R$)']),
     responsavel: str_(o['Responsável']),
@@ -770,6 +772,15 @@ function ensureOportunidades_() {
   if (current.join('|') !== headers.join('|')) sh.getRange(1,1,1,current.length).setValues([current]);
   return sh;
 }
+function ensureHeaders_(name) {
+  const sh = sh_(name);
+  const headers = headers_(sh);
+  const current = headers.slice();
+  (CFG.SHEETS[name] || []).forEach(h => { if (current.indexOf(h) < 0) current.push(h); });
+  if (current.join('|') !== headers.join('|')) sh.getRange(1, 1, 1, current.length).setValues([current]);
+  return sh;
+}
+function ensureIpiHeaders_() { ensureHeaders_('COTACOES'); ensureHeaders_('COMPRAS'); }
 function normChave_(v){return str_(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
 
 /* ------------------------------------------------------------------ */
@@ -784,6 +795,7 @@ function legacy_ensureSetup_() {
 
 function getBootstrap() {
   ensureSetup_();
+  try { ensureIpiHeaders_(); } catch (e) {}
   if (!ACTIVE_TOKEN_ && !ACTIVE_PANEL_TOKEN_) {
     return { ok: false, authRequired: true, painelRequired: gvguModuloSsoObrigatorio_(), auth: { state: 'login' } };
   }
@@ -830,8 +842,10 @@ function quoteTotal_(q) {
   const qty = num_(q.quantidade) * (q.unidade === 'kg/un' ? num_(q.pesoUnitario) : 1);
   const unit = num_(q.precoUnitario);
   const disc = Math.min(Math.max(num_(q.desconto), 0), 100);
+  const ipi = Math.max(num_(q.ipi), 0);
   const freight = num_(q.frete);
-  return round2_(qty * unit * (1 - disc / 100) + freight);
+  const subtotal = qty * unit * (1 - disc / 100);
+  return round2_(subtotal * (1 + ipi / 100) + freight);
 }
 
 function latestOffers_(cotacoes) {
@@ -1244,12 +1258,14 @@ function salvarCotacao(payload) {
   const pesoUnitario = num_(p.pesoUnitario);
   const unit = num_(p.precoUnitario);
   const disc = num_(p.desconto);
+  const ipi = num_(p.ipi);
   const freight = num_(p.frete);
   const quoteUnit = str_(p.unidade) || product.unidade;
   if (!Number.isFinite(qty) || qty <= 0) throw new Error(quoteUnit === 'm²' ? 'Informe uma área em m² maior que zero.' : quoteUnit === 'kg' ? 'Informe um peso total em kg maior que zero.' : 'Quantidade deve ser maior que zero.');
   if (quoteUnit === 'kg/un' && (!Number.isFinite(pesoUnitario) || pesoUnitario <= 0)) throw new Error('Informe o peso de cada item em kg maior que zero.');
   if (unit < 0) throw new Error('Preço unitário inválido.');
   if (disc < 0 || disc > 100) throw new Error('Desconto deve ficar entre 0 e 100%.');
+  if (ipi < 0) throw new Error('IPI inválido.');
   if (freight < 0) throw new Error('Frete inválido.');
   if (!urlValid_(p.linkProposta)) throw new Error('O link da proposta deve começar com http:// ou https://.');
   const all = objects_('COTACOES').map(mapCotacao_);
@@ -1260,7 +1276,8 @@ function salvarCotacao(payload) {
   if (CFG.QUOTE_STATUS.indexOf(status) < 0) throw new Error('Status de cotação inválido.');
   const data = dateStr_(p.data) || today_();
   const validade = dateStr_(p.validade);
-  const total = round2_(qty * (quoteUnit === 'kg/un' ? pesoUnitario : 1) * unit * (1 - disc / 100) + freight);
+  const subtotal = qty * (quoteUnit === 'kg/un' ? pesoUnitario : 1) * unit * (1 - disc / 100);
+  const total = round2_(subtotal * (1 + ipi / 100) + freight);
   const newId = id || nextId_('COTACOES', 'COT-', 3);
   const row = {
     'ID cotação': newId,
@@ -1272,6 +1289,7 @@ function salvarCotacao(payload) {
     'Unidade': safeText_(quoteUnit, 30),
     'Preço unitário (R$)': round2_(unit),
     'Desconto (%)': round2_(disc),
+    'IPI (%)': round2_(ipi),
     'Frete (R$)': round2_(freight),
     'Preço total (R$)': total,
     'Data da cotação': data,
@@ -1286,9 +1304,7 @@ function salvarCotacao(payload) {
     'Vencedor': bool_(p.vencedor) ? 'SIM' : 'NÃO',
     'Atualizado em': now_()
   };
-  const cotSheet = sh_('COTACOES');
-  const cotHeaders = headers_(cotSheet);
-  if (cotHeaders.indexOf('Peso unitário (kg)') < 0) cotSheet.getRange(1, cotHeaders.length + 1, 1, 1).setValues([['Peso unitário (kg)']]);
+  ensureHeaders_('COTACOES');
   writeObject_('COTACOES', row, 'ID cotação', newId);
 
   if (bool_(p.vencedor)) {
@@ -1343,7 +1359,7 @@ function alterarPreco(payload) {
   const disc = num_(before.desconto);
   const freight = num_(before.frete);
   obj['Preço unitário (R$)'] = round2_(newPrice);
-  obj['Preço total (R$)'] = round2_(qty * (before.unidade === 'kg/un' ? num_(before.pesoUnitario) : 1) * newPrice * (1 - disc / 100) + freight);
+  obj['Preço total (R$)'] = round2_(qty * (before.unidade === 'kg/un' ? num_(before.pesoUnitario) : 1) * newPrice * (1 - disc / 100) * (1 + Math.max(num_(before.ipi), 0) / 100) + freight);
   obj['Atualizado em'] = now_();
   writeObject_('COTACOES', obj, 'ID cotação', id);
   appendObject_('HISTORICO_PRECOS', {
@@ -1403,13 +1419,15 @@ function salvarCompra(payload) {
   if (!supplier) throw new Error('Selecione um fornecedor válido.');
   const qty = num_(p.quantidade);
   const unit = num_(p.precoUnitario);
+  const ipi = num_(p.ipi);
   const freight = num_(p.frete);
   if (!(qty > 0)) throw new Error('Quantidade deve ser maior que zero.');
-  if (unit < 0 || freight < 0) throw new Error('Preço ou frete inválido.');
+  if (unit < 0 || freight < 0 || ipi < 0) throw new Error('Preço, IPI ou frete inválido.');
   const unidade = str_(p.unidade) || 'un';
   const pesoUnitario = unidade === 'kg/un' ? num_(p.pesoUnitario) : 0;
   if (unidade === 'kg/un' && !(pesoUnitario > 0)) throw new Error('Informe o peso de cada item (kg).');
-  const total = round2_(qty * (unidade === 'kg/un' ? pesoUnitario : 1) * unit + freight);
+  const subtotal = qty * (unidade === 'kg/un' ? pesoUnitario : 1) * unit;
+  const total = round2_(subtotal * (1 + ipi / 100) + freight);
   const situacao = str_(p.situacao) || 'Pendente';
   if (CFG.DELIVERY_STATUS.indexOf(situacao) < 0) throw new Error('Situação de entrega inválida.');
   const all = objects_('COMPRAS').map(mapCompra_);
@@ -1424,6 +1442,7 @@ function salvarCompra(payload) {
     'ID produto': product.id,
     'Quantidade': qty,
     'Preço unitário (R$)': round2_(unit),
+    'IPI (%)': round2_(ipi),
     'Preço total (R$)': total,
     'Frete (R$)': round2_(freight),
     'Responsável': safeText_(p.responsavel, 200) || user.nome || user.email,
@@ -1436,6 +1455,7 @@ function salvarCompra(payload) {
     'Peso unitário (kg)': pesoUnitario,
     'Atualizado em': now_()
   };
+  ensureHeaders_('COMPRAS');
   writeObject_('COMPRAS', row, 'ID compra', newId);
   logAction_(user, existing ? 'Editar' : 'Criar', 'COMPRAS', newId, existing || {}, row);
   return { ok: true, item: mapCompra_(row) };
@@ -1696,6 +1716,9 @@ function selfTest() {
       precoUnitario: 10.9, frete: 5, situacao: 'Entregue', notaFiscal: 'TESTE-001'
     }).item;
     add('Registro de compra', buy && buy.precoTotal === 26.8, moneyTest_(buy && buy.precoTotal));
+    const qIpi = salvarCotacao({ produtoId: prod.id, fornecedorId: fA.id, quantidade: 22.5, unidade: 'm²', precoUnitario: 195, ipi: 3.25, data: today_(), status: 'Recebida' }).item;
+    const buyIpi = salvarCompra({ data: today_(), fornecedorId: fA.id, produtoId: prod.id, quantidade: 22.5, unidade: 'm²', precoUnitario: 195, ipi: 3.25, situacao: 'Entregue' }).item;
+    add('IPI 3,25% cotação e compra', qIpi.ipi === 3.25 && qIpi.precoTotal === 4530.09 && buyIpi.ipi === 3.25 && buyIpi.precoTotal === 4530.09, moneyTest_(qIpi.precoTotal) + ' / ' + moneyTest_(buyIpi.precoTotal));
 
     const rep = getRelatorios({});
     add('Relatório', rep && rep.totais && rep.totais.cotacoes >= 2 && rep.totais.compras >= 1, 'cotações=' + (rep.totais && rep.totais.cotacoes) + ' compras=' + (rep.totais && rep.totais.compras));

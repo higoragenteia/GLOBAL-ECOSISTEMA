@@ -1182,6 +1182,13 @@
     function compraAtrasada(c){ return situacaoCompraValor(c&&c.situacao)==='Atrasada'; }
     function compraRealizada(c){ return compraEntregue(c)||compraEmTransito(c); }
     function compraCancelada(c){ return situacaoCompraValor(c&&c.situacao)==='Cancelada'; }
+    function ipiPct(x){ return Math.max(Number(x&&x.ipi)||0,0); }
+    function baseQtd(x){ const q=Number(x&&x.quantidade)||0; return x&&x.unidade==='kg/un'?q*(Number(x.pesoUnitario)||0):q; }
+    function subtotalItem(x){ const d=Math.min(Math.max(Number(x&&x.desconto)||0,0),100); return round2(baseQtd(x)*(Number(x&&x.precoUnitario)||0)*(1-d/100)); }
+    function ipiValorItem(x){ return round2(subtotalItem(x)*ipiPct(x)/100); }
+    function totalItem(x){ return round2(subtotalItem(x)+ipiValorItem(x)+(Number(x&&x.frete)||0)); }
+    function unitarioFinalItem(x){ const d=Math.min(Math.max(Number(x&&x.desconto)||0,0),100); return (Number(x&&x.precoUnitario)||0)*(1-d/100)*(1+ipiPct(x)/100); }
+    function detalheIpi(x){ const ipi=ipiPct(x); if(!ipi) return ''; return '<div class="small">Subtotal '+money(subtotalItem(x))+' + IPI '+number(ipi)+'% ('+money(ipiValorItem(x))+')</div>'; }
     function resumoCompras(lista){
       const r={realizado:0,entregue:0,transito:0,pendente:0,total:0,nRealizado:0,nPendente:0,nEntregue:0,nTransito:0,nAtrasada:0,n:0};
       (lista||[]).forEach(c=>{
@@ -1472,20 +1479,20 @@
       let ecoHtml='';
       let melhor=null;
       prods.forEach(p=>{
-        const offers=latestOffersForProduct(p.id).filter(o=>(Number(o.precoUnitario)||0)>0);
+        const offers=latestOffersForProduct(p.id).filter(o=>unitarioFinalItem(o)>0);
         if(offers.length<2) return;
-        const units=offers.map(o=>Number(o.precoUnitario)||0);
+        const units=offers.map(o=>unitarioFinalItem(o));
         const dif=Math.max(...units)-Math.min(...units);
-        if(dif>0 && (!melhor || dif>melhor.dif)) melhor={produto:p,offers:offers.slice().sort((a,b)=>(Number(a.precoUnitario)||0)-(Number(b.precoUnitario)||0)),dif:dif};
+        if(dif>0 && (!melhor || dif>melhor.dif)) melhor={produto:p,offers:offers.slice().sort((a,b)=>unitarioFinalItem(a)-unitarioFinalItem(b)),dif:dif};
       });
       if(melhor){
-        const maxU=Math.max(...melhor.offers.map(o=>Number(o.precoUnitario)||0));
-        const minU=Math.min(...melhor.offers.map(o=>Number(o.precoUnitario)||0));
+        const maxU=Math.max(...melhor.offers.map(o=>unitarioFinalItem(o)));
+        const minU=Math.min(...melhor.offers.map(o=>unitarioFinalItem(o)));
         const cores=['#16a34a','#d97706','#dc2626','#2563eb','#7c3aed'];
         const unid=melhor.offers[0].unidade==='m²'?'/m²':(melhor.offers[0].unidade==='kg'||melhor.offers[0].unidade==='kg/un')?'/kg':'/un';
         ecoHtml='<div class="visaoA-eco-prod">'+productThumbnail(melhor.produto)+'<span class="nome" title="'+escAttr(melhor.produto.nome)+'">'+esc(melhor.produto.nome)+'</span></div>'
           +melhor.offers.slice(0,4).map((o,i)=>{
-            const u=Number(o.precoUnitario)||0;
+            const u=unitarioFinalItem(o);
             return '<div class="visaoA-eco-linha"><div class="cab"><span class="quem">'+esc(fm[o.fornecedorId]||o.fornecedorId)+(i===0?' (melhor)':'')+'</span><span class="preco">'+money(u)+'</span></div>'
               +'<div class="visaoA-track"><div class="visaoA-fill" style="width:'+Math.max(4,(u/maxU)*100)+'%;background:'+cores[Math.min(i,cores.length-1)]+'"></div></div></div>';
           }).join('')
@@ -1493,7 +1500,7 @@
       } else {
         ecoHtml=empty('⚖','Sem comparação ainda','Cadastre cotações de um mesmo produto com fornecedores diferentes para ver a economia aqui.',(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''));
       }
-      const economia=panel('Economia','Comparação pelo preço unitário, respeitando a quantidade cotada',ecoHtml);
+      const economia=panel('Economia','Comparação pelo preço unitário final (com IPI), respeitando a quantidade cotada',ecoHtml);
       /* fornecedores por categoria (barras clicáveis que filtram) */
       const cats=Object.entries(d.fornecedoresPorCategoria||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
       const maxCat=Math.max(1,...cats.map(c=>Number(c[1])||0));
@@ -1756,7 +1763,7 @@
       const pg=paginate('cotacoes',rows);
       const toolbar='<div class="toolbar"><div class="grow"><input style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar cotação..." value="'+escAttr(f.cotacoes)+'" onchange="app.setFilter(\'cotacoes\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesStatus\',this.value)"><option value="">Todos os status</option>'+['Em elaboração','Aguardando resposta','Recebida','Em análise','Aprovada','Rejeitada','Cancelada'].map(x=>'<option '+(f.cotacoesStatus===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'<option value="__sem__" '+(f.cotacoesStatus==='__sem__'?'selected':'')+'>Sem status</option>'+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesProduto\',this.value)"><option value="">Todos os produtos</option>'+prods.map(p=>'<option value="'+escAttr(p.id)+'" '+(f.cotacoesProduto===p.id?'selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'cotacoesFornecedor\',this.value)"><option value="">Todos os fornecedores</option>'+forns.map(x=>'<option value="'+escAttr(x.id)+'" '+(f.cotacoesFornecedor===x.id?'selected':'')+'>'+esc(x.nome)+'</option>').join('')+'</select>'+(state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''):'')+'</div>';
       const table=rows.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Data / ID</th><th>Produto</th><th>Fornecedor</th><th class="num">Qtd</th><th class="num">Unitário</th><th class="num">Total</th><th>Status</th><th class="actions">Ações</th></tr></thead><tbody>'+pg.items.map(x=>
-        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td><div class="product-cell quote-product-cell">'+productThumbnail(productsById.get(String(x.produtoId)))+'<div class="pc-body"><div class="main-cell">'+esc(pm[x.produtoId]||x.produtoId)+'</div><div class="small">'+esc(short(x.descricao||'',65))+'</div></div></div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num">'+money(x.precoUnitario)+(x.unidade==='m²'?' /m²':(x.unidade==='kg'||x.unidade==='kg/un')?' /kg':'')+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+badge(x.status)+(x.vencedor?' <span class="badge ok">Vencedora</span>':'')+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openQuote(\''+jsq(x.id)+'\')">Editar</button> <button class="btn sm gold" onclick="app.openPrice(\''+jsq(x.id)+'\')">Alterar preço</button>'+(norm(x.status)==='aprovada'?' <button class="btn sm green" onclick="app.gerarCompra(\''+jsq(x.id)+'\')">Gerar compra</button>':''):'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deleteQuote(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
+        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td><div class="product-cell quote-product-cell">'+productThumbnail(productsById.get(String(x.produtoId)))+'<div class="pc-body"><div class="main-cell">'+esc(pm[x.produtoId]||x.produtoId)+'</div><div class="small">'+esc(short(x.descricao||'',65))+'</div></div></div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num">'+money(x.precoUnitario)+(x.unidade==='m²'?' /m²':(x.unidade==='kg'||x.unidade==='kg/un')?' /kg':'')+(ipiPct(x)?'<div class="small">sem IPI · final '+money(unitarioFinalItem(x))+'</div>':'')+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+detalheIpi(x)+'</td><td>'+badge(x.status)+(x.vencedor?' <span class="badge ok">Vencedora</span>':'')+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openQuote(\''+jsq(x.id)+'\')">Editar</button> <button class="btn sm gold" onclick="app.openPrice(\''+jsq(x.id)+'\')">Alterar preço</button>'+(norm(x.status)==='aprovada'?' <button class="btn sm green" onclick="app.gerarCompra(\''+jsq(x.id)+'\')">Gerar compra</button>':''):'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deleteQuote(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
       ).join('')+'</tbody></table></div>':empty('📋','Nenhuma cotação encontrada','Registre propostas para comparar preços e escolher o melhor fornecedor.',state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openQuote()">+ Nova cotação</button>':''):'');
       return pageHead('Cotações',rows.length+' registro(s)','<button class="btn" onclick="app.exportCotacoes()">Exportar CSV</button>')+toolbar+table+pg.html;
     }
@@ -1768,7 +1775,7 @@
         .sort((a,b)=>((a.data||'')+' '+(a.atualizadoEm||'')).localeCompare((b.data||'')+' '+(b.atualizadoEm||'')))
         .forEach(q=>{ map[q.fornecedorId]=q; });
       return Object.keys(map).map(k=>{
-        const q=map[k]; const total=round2(q.quantidade*(q.unidade==='kg/un'?(q.pesoUnitario||0):1)*q.precoUnitario*(1-q.desconto/100)+q.frete);
+        const q=map[k]; const total=totalItem(q);
         return Object.assign({},q,{total:total});
       }).sort((a,b)=>a.total-b.total);
     }
@@ -1801,7 +1808,7 @@
       const pg=paginate('compras',rows);
       const toolbar='<div class="toolbar"><div class="grow"><input style="width:100%;border:1px solid #d3e0e9;border-radius:10px;padding:10px 12px" placeholder="Pesquisar compra, pedido, nota..." value="'+escAttr(f.compras)+'" onchange="app.setFilter(\'compras\',this.value)"></div><select style="border:1px solid #d3e0e9;border-radius:10px;padding:10px" onchange="app.setFilter(\'comprasStatus\',this.value)"><option value="">Todas as situações</option>'+SITUACOES_COMPRA.map(x=>'<option value="'+escAttr(x.value)+'" '+(situacaoCompraValor(f.comprasStatus)===x.value&&f.comprasStatus?'selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select>'+(state.canEdit?(state.canEdit?'<button class="btn primary" onclick="app.openPurchase()">+ Nova compra</button>':''):'')+'</div>';
       const table=rows.length?'<div class="table-wrap"><table class="table compras-table"><thead><tr><th>Data / ID</th><th>Fornecedor</th><th>Produto</th><th class="num">Qtd</th><th class="num">Total</th><th>Pedido / NF</th><th>Situação</th><th class="actions">Ações</th></tr></thead><tbody>'+pg.items.map(x=>
-        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td>'+productCell(productsById.get(String(x.produtoId)),x.produtoId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+'</td><td>'+esc(x.pedido||'—')+'<div class="small">'+esc(x.notaFiscal||'')+'</div></td><td>'+badgeCompra(x.situacao)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openPurchase(\''+jsq(x.id)+'\')">Editar</button>':'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deletePurchase(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
+        '<tr><td><div class="main-cell">'+esc(dateBR(x.data))+'</div><div class="small">'+esc(x.id)+'</div></td><td>'+esc(fm[x.fornecedorId]||x.fornecedorId)+'</td><td>'+productCell(productsById.get(String(x.produtoId)),x.produtoId)+'</td><td class="num">'+esc(number(x.quantidade))+' '+esc(x.unidade==='kg/un'?'un × '+number(x.pesoUnitario||0)+' kg':(x.unidade||''))+'</td><td class="num" style="font-weight:900">'+money(x.precoTotal)+detalheIpi(x)+'</td><td>'+esc(x.pedido||'—')+'<div class="small">'+esc(x.notaFiscal||'')+'</div></td><td>'+badgeCompra(x.situacao)+'</td><td class="actions">'+(state.canEdit?'<button class="btn sm" onclick="app.openPurchase(\''+jsq(x.id)+'\')">Editar</button>':'<span class="muted">Consulta</span>')+(state.isAdmin?' <button class="btn sm danger" onclick="app.deletePurchase(\''+jsq(x.id)+'\')">Excluir</button>':'')+'</td></tr>'
       ).join('')+'</tbody></table></div>':empty('🛒','Nenhuma compra registrada','Registre os pedidos realizados para acompanhar a evolução dos preços e a economia.',(state.canEdit?'<button class="btn primary" onclick="app.openPurchase()">+ Nova compra</button>':''));
       return pageHead('Compras',rows.length+' registro(s) · gasto conta quando já foi pago (em trânsito ou entregue)','<button class="btn" onclick="app.exportCompras()">Exportar CSV</button>')+cardsResumoCompras(resumoCompras(rows),'realizado + pendente de pagamento nos itens mostrados')+toolbar+table+pg.html;
     }
@@ -1952,10 +1959,10 @@
         if(offers.length<2) return;
         const minha=offers.find(o=>o.fornecedorId===fornecedorId);
         if(!minha) return;
-        const min=Math.min(...offers.map(o=>Number(o.precoUnitario)||0));
-        const meu=Number(minha.precoUnitario)||0;
+        const min=Math.min(...offers.map(o=>unitarioFinalItem(o)));
+        const meu=unitarioFinalItem(minha);
         if(!min||meu<=min) return;
-        const barata=offers.slice().sort((a,b)=>(Number(a.precoUnitario)||0)-(Number(b.precoUnitario)||0))[0];
+        const barata=offers.slice().sort((a,b)=>unitarioFinalItem(a)-unitarioFinalItem(b))[0];
         const pct=(meu-min)/meu*100;
         if(!melhor||pct>melhor.pct) melhor={pct:pct,fornecedor:fm[barata.fornecedorId]||barata.fornecedorId,produto:pm[p.id]||p.id};
       });
@@ -2045,7 +2052,7 @@
         const seloTexto=compraEntregue(c)?'✓ Entregue':compraEmTransito(c)?'🚚 Em trânsito · já pago':compraAtrasada(c)?'⚠ Atrasada':'Pendente de pagamento';
         return '<div class="desc-compra">'+productThumbnail(pm[c.produtoId])
           +'<div><div class="nome">'+esc(pm[c.produtoId]?pm[c.produtoId].nome:c.produtoId)+'</div>'
-          +'<div class="meta">'+esc(dateBR(c.data))+' · '+esc(qtd)+' × '+money(c.precoUnitario)+(frete?' + frete '+money(frete):'')+'</div></div>'
+          +'<div class="meta">'+esc(dateBR(c.data))+' · '+esc(qtd)+' × '+money(c.precoUnitario)+(ipiPct(c)?' + IPI '+number(ipiPct(c))+'% ('+money(ipiValorItem(c))+')':'')+(frete?' + frete '+money(frete):'')+'</div></div>'
           +'<span class="desc-status '+seloClasse+'">'+seloTexto+'</span>'
           +'<div class="lado"><div class="valor">'+money(valor)+'</div><div class="pct">'+number(pct)+'% do total</div>'
           +'<div class="conta '+(compraEmTransito(c)?'transito':realizada?'sim':'nao')+'">'+(realizada?'conta no gasto':'não conta ainda')+'</div></div></div>';
@@ -2122,17 +2129,17 @@
       } else {
         if(!state.filters.inteligenciaProduto || !withOffers.some(x=>x.id===state.filters.inteligenciaProduto)) state.filters.inteligenciaProduto=withOffers[0].id;
         const pid=state.filters.inteligenciaProduto;
-        const offers=latestOffersForProduct(pid).slice().sort((a,b)=>(Number(a.precoUnitario)||0)-(Number(b.precoUnitario)||0));
-        const best=offers.length?(Number(offers[0].precoUnitario)||0):0;
+        const offers=latestOffersForProduct(pid).slice().sort((a,b)=>unitarioFinalItem(a)-unitarioFinalItem(b));
+        const best=offers.length?unitarioFinalItem(offers[0]):0;
         const rows=offers.map((o,i)=>{
-          const unit=Number(o.precoUnitario)||0;
+          const unit=unitarioFinalItem(o);
           const diff=best?((unit-best)/best*100):0;
           const medalhas=['🥇','🥈','🥉'];
-          return '<tr class="'+(i<3?'top'+(i+1):'')+'" style="--i:'+i+'"><td><span class="compare-pos" title="'+(i+1)+'º lugar">'+(medalhas[i]?'<span class="medalha">'+medalhas[i]+'</span><span class="posnum">'+(i+1)+'º</span>':'<b>'+(i+1)+'º</b>')+'</span></td><td><div class="main-cell">'+(i===0?'<span class="rank-trophy">🏆</span> ':'')+esc(fm[o.fornecedorId]||o.fornecedorId)+'</div><div class="small">'+esc(o.id)+' · '+esc(dateBR(o.data))+'</div></td><td class="num">'+esc(number(o.quantidade))+' '+esc(o.unidade==='kg/un'?'un × '+number(o.pesoUnitario||0)+' kg':(o.unidade||''))+'</td><td class="num" style="font-weight:900;'+(i===0?'color:var(--green)':'')+'">'+money(o.precoUnitario)+'</td><td class="num">'+money(o.total)+'</td><td>'+(i===0?'<span class="badge ok">★ MAIS BARATO</span>':'<span class="muted">+'+number(diff)+'%</span>')+'</td><td>'+badge(o.status)+'</td></tr>';
+          return '<tr class="'+(i<3?'top'+(i+1):'')+'" style="--i:'+i+'"><td><span class="compare-pos" title="'+(i+1)+'º lugar">'+(medalhas[i]?'<span class="medalha">'+medalhas[i]+'</span><span class="posnum">'+(i+1)+'º</span>':'<b>'+(i+1)+'º</b>')+'</span></td><td><div class="main-cell">'+(i===0?'<span class="rank-trophy">🏆</span> ':'')+esc(fm[o.fornecedorId]||o.fornecedorId)+'</div><div class="small">'+esc(o.id)+' · '+esc(dateBR(o.data))+'</div></td><td class="num">'+esc(number(o.quantidade))+' '+esc(o.unidade==='kg/un'?'un × '+number(o.pesoUnitario||0)+' kg':(o.unidade||''))+'</td><td class="num" style="font-weight:900;'+(i===0?'color:var(--green)':'')+'">'+money(unit)+(ipiPct(o)?'<div class="small" style="font-weight:400">sem IPI '+money(o.precoUnitario)+' + '+number(ipiPct(o))+'%</div>':'')+'</td><td class="num">'+money(o.total)+detalheIpi(o)+'</td><td>'+(i===0?'<span class="badge ok">★ MAIS BARATO</span>':'<span class="muted">+'+number(diff)+'%</span>')+'</td><td>'+badge(o.status)+'</td></tr>';
         }).join('');
-        bloco1=panel('🏆 Comparar fornecedor','Última oferta de cada fornecedor para o produto, ranking pelo preço unitário (a quantidade de cada cotação não muda a ordem)',
+        bloco1=panel('🏆 Comparar fornecedor','Última oferta de cada fornecedor, ranking pelo preço unitário FINAL com IPI — custo real (a quantidade de cada cotação não muda a ordem)',
           '<div class="toolbar">'+intelProductSelect('inteligenciaProduto',withOffers,pid)+'</div><div style="margin-bottom:12px">'+productCell(byId(prods,pid),pid)+'</div>'+
-          (offers.length?'<div class="table-wrap"><table class="table compare-rank"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Qtd cotada</th><th class="num">Unitário</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
+          (offers.length?'<div class="table-wrap"><table class="table compare-rank"><thead><tr><th>#</th><th>Fornecedor</th><th class="num">Qtd cotada</th><th class="num">Unitário final (c/ IPI)</th><th class="num">Custo total</th><th></th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Nenhuma oferta válida para este produto.</p>'));
       }
 
       /* 2) histórico de preço — todos os produtos + detalhe do selecionado */
@@ -2246,7 +2253,7 @@
       };
       const ecoTotalEfetivo=function(q){
         const desconto=Math.min(Math.max(Number(q.desconto)||0,0),100);
-        return round2(ecoBaseQtd(q)*(Number(q.precoUnitario)||0)*(1-desconto/100)+(Number(q.frete)||0));
+        return round2(ecoBaseQtd(q)*(Number(q.precoUnitario)||0)*(1-desconto/100)*(1+ipiPct(q)/100)+(Number(q.frete)||0));
       };
       const ecoUnitario=function(q){
         const base=ecoBaseQtd(q);
@@ -2343,7 +2350,7 @@
           +alertaNegativas
           +'<div class="eco-total"><span>TOTAL'+(mesSel?' · '+esc(rotuloMes(mesSel)):' · todos os meses')+' · '+linhasFiltradas.length+' cotação(ões)</span><span class="valor">'+money(totalFiltrado)+'</span></div>'
           +'<p class="eco-nota">Só entram no cálculo cotações aprovadas de produto com 2 ou mais fornecedores cotados. '
-          +'O unitário pago já considera desconto e frete da cotação aprovada, divididos pela quantidade comprada.</p></div>'
+          +'O unitário pago já considera desconto, IPI e frete da cotação aprovada, divididos pela quantidade comprada.</p></div>'
         :'';
       const bloco4=panel('Economia','Quanto as cotações aprovadas economizaram em relação ao preço unitário médio cotado do mesmo produto — calculado pelo unitário, respeitando a quantidade comprada',
         '<div class="grid three" style="margin-bottom:14px">'
@@ -2438,6 +2445,7 @@
         field('pesoUnitario','Peso de cada item (kg)',q.pesoUnitario?String(q.pesoUnitario).replace('.',','):'','text',{attrs:'inputmode="decimal" oninput="app.calcQuoteTotal()"'})+
         field('precoUnitario','Preço unitário (R$)',q.precoUnitario||'','number',{required:true,attrs:'min="0" step="0.01" oninput="app.calcQuoteTotal()"'})+
         field('desconto','Desconto (%)',q.desconto||0,'number',{attrs:'min="0" max="100" step="0.01" oninput="app.calcQuoteTotal()"'})+
+        field('ipi','IPI (%)',q.ipi||0,'number',{attrs:'min="0" step="0.01" oninput="app.calcQuoteTotal()"'})+
         field('frete','Frete (R$)',q.frete||0,'number',{attrs:'min="0" step="0.01" oninput="app.calcQuoteTotal()"'})+
         field('data','Data da cotação',q.data||todayISO(),'date',{required:true})+
         field('validade','Validade',q.validade||'','date')+
@@ -2448,7 +2456,7 @@
         field('motivoEscolha','Motivo da escolha / observação comercial',q.motivoEscolha||'','text',{full:true})+
         checkField('vencedor','Marcar como proposta vencedora',!!q.vencedor)+
         textArea('observacoes','Observações',q.observacoes,{full:true})+
-        '</div><div class="note" id="quoteTotalPreview" style="margin-top:12px">Preencha quantidade, preço, desconto e frete para calcular o total.</div><div class="modal-actions" style="justify-content:space-between"><div>'+(q.id&&state.isAdmin?'<button type="button" class="btn danger" onclick="app.deleteQuote(\''+jsq(q.id)+'\')">Excluir cotação</button>':'')+'</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="app.closeModal()">Cancelar</button><button type="submit" class="btn primary">'+esc(q.id?'Salvar cotação':'Registrar cotação')+'</button></div></div></form>';
+        '</div><div class="note" id="quoteTotalPreview" style="margin-top:12px">Preencha quantidade, preço, desconto, IPI e frete para calcular o total.</div><div class="modal-actions" style="justify-content:space-between"><div>'+(q.id&&state.isAdmin?'<button type="button" class="btn danger" onclick="app.deleteQuote(\''+jsq(q.id)+'\')">Excluir cotação</button>':'')+'</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="app.closeModal()">Cancelar</button><button type="submit" class="btn primary">'+esc(q.id?'Salvar cotação':'Registrar cotação')+'</button></div></div></form>';
     }
     function purchaseForm(c){
       c=c||{};
@@ -2463,6 +2471,7 @@
         selectField('unidade','Unidade de cálculo',c.unidade||'un',['un','kg','kg/un','m²'].map(u=>({value:u,label:u==='un'?'Quantidade (un)':u==='kg'?'Peso total (kg)':u==='kg/un'?'Quantidade x peso por item (kg)':'Metro quadrado (m²)'})),{required:true,attrs:'onchange="app.updatePurchaseUnit()"'})+
         field('pesoUnitario','Peso de cada item (kg)',c.pesoUnitario?String(c.pesoUnitario).replace('.',','):'','text',{attrs:'inputmode="decimal" oninput="app.calcPurchaseTotal()"'})+
         field('precoUnitario','Preço unitário (R$)',c.precoUnitario||'','number',{required:true,attrs:'min="0" step="0.01" oninput="app.calcPurchaseTotal()"'})+
+        field('ipi','IPI (%)',c.ipi||0,'number',{attrs:'min="0" step="0.01" oninput="app.calcPurchaseTotal()"'})+
         field('frete','Frete (R$)',c.frete||0,'number',{attrs:'min="0" step="0.01" oninput="app.calcPurchaseTotal()"'})+
         field('pedido','Número do pedido',c.pedido||'')+
         field('notaFiscal','Número da nota fiscal',c.notaFiscal||'')+
@@ -2608,7 +2617,7 @@
         if(!state.canEdit) return toast('Seu perfil é somente consulta.','error');
         const q=byId(state.data.cotacoes,id); if(!q) return;
         const desconto=Math.min(Math.max(Number(q.desconto)||0,0),100);
-        const compra={data:todayISO(),fornecedorId:q.fornecedorId,produtoId:q.produtoId,quantidade:q.quantidade,unidade:q.unidade||'un',pesoUnitario:q.pesoUnitario||'',precoUnitario:round2((Number(q.precoUnitario)||0)*(1-desconto/100)),frete:q.frete||0,situacao:'Pendente',cotacaoId:q.id,observacoes:'Gerada a partir da cotação '+q.id+(desconto?' (desconto de '+number(desconto)+'% já aplicado no preço unitário)':'')};
+        const compra={data:todayISO(),fornecedorId:q.fornecedorId,produtoId:q.produtoId,quantidade:q.quantidade,unidade:q.unidade||'un',pesoUnitario:q.pesoUnitario||'',precoUnitario:round2((Number(q.precoUnitario)||0)*(1-desconto/100)),ipi:q.ipi||0,frete:q.frete||0,situacao:'Pendente',cotacaoId:q.id,observacoes:'Gerada a partir da cotação '+q.id+(desconto?' (desconto de '+number(desconto)+'% já aplicado no preço unitário)':'')+(ipiPct(q)?' · IPI '+number(ipiPct(q))+'%':'')};
         openModal('Gerar compra — '+q.id,purchaseForm(compra),true); app.updatePurchaseUnit();
       },
       setReportFilter(key,value){ state.reportFilters[key]=value; state.report=null; state.reportError=''; if(state.reportLoading){ state.reportReloadPending=true; } else { this.loadReport(); } },
@@ -2894,7 +2903,7 @@
         const qty=f.querySelector('[name=quantidade]'),price=f.querySelector('[name=precoUnitario]'),peso=f.querySelector('[name=pesoUnitario]');
         qty.inputMode='decimal';
         qty.closest('.field').querySelector('label,span').textContent=square?'Área total (m²)':weight?'Peso total (kg)':'Quantidade';
-        price.closest('.field').querySelector('label,span').textContent=square?'Preço por m² (R$)':(weight||weightPerItem)?'Preço por kg (R$)':'Preço unitário (R$)';
+        price.closest('.field').querySelector('label,span').textContent=square?'Preço por m² sem IPI (R$)':(weight||weightPerItem)?'Preço por kg sem IPI (R$)':'Preço unitário sem IPI (R$)';
         if(peso){peso.closest('.field').style.display=weightPerItem?'':'none';peso.required=weightPerItem;}
         app.calcQuoteTotal();
       },
@@ -2908,10 +2917,13 @@
         const peso=unit==='kg/un'?parseNum(f.querySelector('[name=pesoUnitario]').value):1;
         const u=parseNum(f.querySelector('[name=precoUnitario]').value);
         const d=parseNum(f.querySelector('[name=desconto]').value);
+        const ipiEl=f.querySelector('[name=ipi]'); const ipi=ipiEl?Math.max(parseNum(ipiEl.value),0):0;
         const fr=parseNum(f.querySelector('[name=frete]').value);
-        const total=round2(q*peso*u*(1-Math.min(Math.max(d,0),100)/100)+fr);
+        const subtotal=round2(q*peso*u*(1-Math.min(Math.max(d,0),100)/100));
+        const ipiValor=round2(subtotal*ipi/100);
+        const total=round2(subtotal+ipiValor+fr);
         const calc=unit==='kg/un'?'quantidade '+number(q)+' × peso de cada item '+number(peso)+' kg = peso total '+number(q*peso)+' kg × preço/kg '+money(u):unit==='kg'?'peso total '+number(q)+' kg × preço/kg '+money(u):'quantidade '+number(q)+' '+(unit==='m²'?'m² × preço/m² ':'× unitário ')+money(u);
-        const el=$('#quoteTotalPreview'); if(el) el.innerHTML='Custo total calculado: <b>'+money(total)+'</b> · '+calc+' − desconto '+number(d)+'% + frete '+money(fr);
+        const el=$('#quoteTotalPreview'); if(el) el.innerHTML='Conta: '+calc+(d?' − desconto '+number(d)+'%':'')+' = subtotal <b>'+money(subtotal)+'</b>'+(ipi?' + IPI '+number(ipi)+'% ('+money(ipiValor)+')':'')+(fr?' + frete '+money(fr):'')+' · Total: <b>'+money(total)+'</b>';
       },
       async submitQuote(e){ e.preventDefault(); await saveAndRefresh('salvarCotacao',formObj(e.target),'Cotação salva.'); },
       openPrice(id){
@@ -2932,7 +2944,7 @@
         const square=unit==='m²',weight=unit==='kg',weightPerItem=unit==='kg/un';
         const qty=f.querySelector('[name=quantidade]'),price=f.querySelector('[name=precoUnitario]'),peso=f.querySelector('[name=pesoUnitario]');
         qty.closest('.field').querySelector('label,span').textContent=square?'Área total (m²)':weight?'Peso total (kg)':'Quantidade';
-        price.closest('.field').querySelector('label,span').textContent=square?'Preço por m² (R$)':(weight||weightPerItem)?'Preço por kg (R$)':'Preço unitário (R$)';
+        price.closest('.field').querySelector('label,span').textContent=square?'Preço por m² sem IPI (R$)':(weight||weightPerItem)?'Preço por kg sem IPI (R$)':'Preço unitário sem IPI (R$)';
         if(peso){peso.closest('.field').style.display=weightPerItem?'':'none';peso.required=weightPerItem;}
         app.calcPurchaseTotal();
       },
@@ -2942,8 +2954,10 @@
         const q=parseNum(f.querySelector('[name=quantidade]').value);
         const peso=unit==='kg/un'?parseNum(f.querySelector('[name=pesoUnitario]').value):1;
         const u=parseNum(f.querySelector('[name=precoUnitario]').value);
+        const ipiEl=f.querySelector('[name=ipi]'); const ipi=ipiEl?Math.max(parseNum(ipiEl.value),0):0;
         const fr=parseNum(f.querySelector('[name=frete]').value);
-        const el=$('#purchaseTotalPreview'); if(el) el.innerHTML='Total calculado: <b>'+money(round2(q*peso*u+fr))+'</b>';
+        const subtotal=round2(q*peso*u); const ipiValor=round2(subtotal*ipi/100);
+        const el=$('#purchaseTotalPreview'); if(el) el.innerHTML='Conta: '+number(q)+' '+(unit==='m²'?'m²':unit)+' × '+money(u)+' = subtotal <b>'+money(subtotal)+'</b>'+(ipi?' + IPI '+number(ipi)+'% ('+money(ipiValor)+')':'')+(fr?' + frete '+money(fr):'')+' · Total: <b>'+money(round2(subtotal+ipiValor+fr))+'</b>';
       },
       async submitPurchase(e){ e.preventDefault(); await saveAndRefresh('salvarCompra',formObj(e.target),'Compra registrada.'); },
 
@@ -3051,8 +3065,8 @@
         const prods=state.data.produtos||[], forns=state.data.fornecedores||[];
         const pm={};prods.forEach(p=>pm[p.id]=p); const fm={};forns.forEach(x=>fm[x.id]=x);
         const inRange=d=>{ const x=String(d||'').slice(0,10); if(f.inicio&&x<f.inicio)return false; if(f.fim&&x>f.fim)return false; return true; };
-        const rows=(state.data.cotacoes||[]).filter(q=>inRange(q.data)&&(!f.fornecedorId||q.fornecedorId===f.fornecedorId)&&(!f.categoria||(pm[q.produtoId]&&pm[q.produtoId].categoria===f.categoria))).map(q=>[q.id,q.data,pm[q.produtoId]?pm[q.produtoId].nome:q.produtoId,fm[q.fornecedorId]?fm[q.fornecedorId].nome:q.fornecedorId,q.quantidade,q.precoUnitario,q.desconto,q.frete,q.precoTotal,q.status]);
-        downloadCSV('relatorio-cotacoes.csv',[['ID','Data','Produto','Fornecedor','Quantidade','Preço unitário','Desconto %','Frete','Total','Status']].concat(rows));
+        const rows=(state.data.cotacoes||[]).filter(q=>inRange(q.data)&&(!f.fornecedorId||q.fornecedorId===f.fornecedorId)&&(!f.categoria||(pm[q.produtoId]&&pm[q.produtoId].categoria===f.categoria))).map(q=>[q.id,q.data,pm[q.produtoId]?pm[q.produtoId].nome:q.produtoId,fm[q.fornecedorId]?fm[q.fornecedorId].nome:q.fornecedorId,q.quantidade,q.precoUnitario,q.desconto,q.ipi||0,q.frete,q.precoTotal,q.status]);
+        downloadCSV('relatorio-cotacoes.csv',[['ID','Data','Produto','Fornecedor','Quantidade','Preço unitário sem IPI','Desconto %','IPI %','Frete','Total','Status']].concat(rows));
       },
       exportFornecedores(){
         const rows=(state.data.fornecedores||[]).map(x=>[x.id,x.nome,x.categoria,x.contato,x.telefone,x.email,x.status]);
@@ -3064,8 +3078,8 @@
       },
       exportCotacoes(){
         const prods=state.data.produtos||[], forns=state.data.fornecedores||[]; const pm={};prods.forEach(p=>pm[p.id]=p.nome); const fm={};forns.forEach(x=>fm[x.id]=x.nome);
-        const rows=(state.data.cotacoes||[]).map(q=>[q.id,q.data,pm[q.produtoId]||q.produtoId,fm[q.fornecedorId]||q.fornecedorId,q.quantidade,q.precoUnitario,q.desconto,q.frete,q.precoTotal,q.status]);
-        downloadCSV('cotacoes.csv',[['ID','Data','Produto','Fornecedor','Quantidade','Preço unitário','Desconto %','Frete','Total','Status']].concat(rows));
+        const rows=(state.data.cotacoes||[]).map(q=>[q.id,q.data,pm[q.produtoId]||q.produtoId,fm[q.fornecedorId]||q.fornecedorId,q.quantidade,q.precoUnitario,q.desconto,q.ipi||0,q.frete,q.precoTotal,q.status]);
+        downloadCSV('cotacoes.csv',[['ID','Data','Produto','Fornecedor','Quantidade','Preço unitário sem IPI','Desconto %','IPI %','Frete','Total','Status']].concat(rows));
       },
       exportPrecos(){
         const prods=state.data.produtos||[], forns=state.data.fornecedores||[]; const pm={};prods.forEach(p=>pm[p.id]=p.nome); const fm={};forns.forEach(x=>fm[x.id]=x.nome);
@@ -3074,8 +3088,8 @@
       },
       exportCompras(){
         const prods=state.data.produtos||[], forns=state.data.fornecedores||[]; const pm={};prods.forEach(p=>pm[p.id]=p.nome); const fm={};forns.forEach(x=>fm[x.id]=x.nome);
-        const rows=(state.data.compras||[]).map(x=>[x.id,x.data,fm[x.fornecedorId]||x.fornecedorId,pm[x.produtoId]||x.produtoId,x.quantidade,x.precoUnitario,x.precoTotal,situacaoCompraRotulo(x.situacao)]);
-        downloadCSV('compras.csv',[['ID','Data','Fornecedor','Produto','Quantidade','Preço unitário','Total','Situação']].concat(rows));
+        const rows=(state.data.compras||[]).map(x=>[x.id,x.data,fm[x.fornecedorId]||x.fornecedorId,pm[x.produtoId]||x.produtoId,x.quantidade,x.precoUnitario,x.ipi||0,x.precoTotal,situacaoCompraRotulo(x.situacao)]);
+        downloadCSV('compras.csv',[['ID','Data','Fornecedor','Produto','Quantidade','Preço unitário sem IPI','IPI %','Total','Situação']].concat(rows));
       },
       viewEvent(id){
         const e=byId(state.data.historicoAcoes,id); if(!e) return;
