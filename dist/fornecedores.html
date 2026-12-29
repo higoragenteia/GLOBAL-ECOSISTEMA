@@ -478,11 +478,6 @@
       input,select,textarea,.auth-field input{font-size:16px!important}
     }
     /* ---- Relatórios (prévias aprovadas 24/12/2026): quadradinhos clean ---- */
-    .paginacao{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;max-width:100%;box-sizing:border-box}
-    .paginacao .info{color:var(--muted);font-size:13px;font-weight:700}
-    .paginacao .nav{display:flex;gap:8px;flex-wrap:wrap}
-    .paginacao button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer;font-family:inherit;color:var(--navy);font-size:13px}
-    .paginacao button:disabled{opacity:.4;cursor:default}
     .relat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;max-width:100%}
     .relat-card{grid-column:span 2}
     .relat-card:nth-child(4),.relat-card:nth-child(5){grid-column:span 3}
@@ -943,6 +938,30 @@
       .forn7-site .forn7-abrir{margin-left:0;width:100%;text-align:center}
     }
 
+  
+    /* tabelas cabem na tela, sem rolagem horizontal (29/12/2026) */
+    .table-wrap{overflow:visible;max-width:100%}
+    .table,.table.compact{min-width:0;width:100%;table-layout:fixed}
+    .table th{white-space:normal;overflow-wrap:anywhere;padding:10px 8px}
+    .table td{padding:10px 8px;overflow-wrap:anywhere;min-width:0}
+    .table .num{white-space:normal;overflow-wrap:anywhere}
+    .table .actions{white-space:normal;text-align:right}
+    .table td.actions .btn{margin:2px 0 2px 4px;white-space:normal;text-align:center}
+    .table th.actions,.table td.actions{position:static;box-shadow:none}
+    .table .badge{white-space:normal;text-align:center;margin:2px 2px 2px 0}
+    .product-cell{gap:8px}
+    .product-cell .thumb{width:42px;height:42px;flex-basis:42px}
+    .product-cell .pc-body .main-cell{white-space:normal;overflow:visible;text-overflow:clip;max-width:none;overflow-wrap:anywhere}
+    .quote-product-cell .pc-body{min-width:0}
+    @media (max-width:900px){
+      .table th,.table td{padding:8px 5px;font-size:11px}
+      .table .btn.sm{padding:5px 6px;font-size:10px}
+      .product-cell .thumb{width:34px;height:34px;flex-basis:34px}
+      .product-cell{gap:6px}
+    }
+    @media (max-width:640px){.table{min-width:0}}
+    .desc-chart,.eco-chart{overflow-x:visible}
+    .desc-chart>*,.eco-chart>*{min-width:0;flex:1 1 0}
   </style>
 
 <link rel="icon" type="image/webp" sizes="256x256" href="./assets/logo-gvg-artefal-icone.webp?v=global2"><link rel="apple-touch-icon" sizes="256x256" href="./assets/logo-gvg-artefal-icone.webp?v=global2"><script src="./pedidos-api.js"></script><script src="./global-api.js"></script><script src="./shared-profile.js"></script></head>
@@ -1279,24 +1298,9 @@
       el.value=String(el.value||'').replace(/[^\d]/g,'');
     }
 
-    /* ------------------------------ paginação (25 em 25) ------------------------------ */
-    const PAGE_SIZE=25;
+    /* listas completas, sem paginação (pedido 29/12/2026) */
     function paginate(key,rows){
-      const total=rows.length;
-      const totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
-      let page=Number(state.pages[key])||1;
-      if(page>totalPages) page=totalPages;
-      if(page<1) page=1;
-      state.pages[key]=page;
-      const start=(page-1)*PAGE_SIZE;
-      const items=rows.slice(start,start+PAGE_SIZE);
-      let html='';
-      if(total>PAGE_SIZE){
-        html='<div class="paginacao"><span class="info">Mostrando '+(start+1)+'–'+(start+items.length)+' de '+total+' · Página '+page+' de '+totalPages+'</span>'
-          +'<span class="nav"><button type="button" '+(page<=1?'disabled':'')+' onclick="app.setPage(\''+key+'\','+(page-1)+')">‹ Anterior</button>'
-          +'<button type="button" '+(page>=totalPages?'disabled':'')+' onclick="app.setPage(\''+key+'\','+(page+1)+')">Próxima ›</button></span></div>';
-      }
-      return {items:items,html:html,page:page,totalPages:totalPages,total:total};
+      return {items:rows,html:'',page:1,totalPages:1,total:rows.length};
     }
 
     /* ------------------------------ CNPJ ------------------------------ */
