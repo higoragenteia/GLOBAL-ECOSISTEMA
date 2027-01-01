@@ -341,11 +341,19 @@ function renderReport(){
   </div>`;
   // A listagem de pedidos e a separação permanecem exatamente com seus comandos existentes.
   const finalStatus=p=>['ENTREGUE','ENTREGUE PARCIAL','NÃO ENTREGUE'].includes(String(p.situacao||'').trim().toUpperCase());
-  const pendingOrders=ps.filter(p=>!finalStatus(p)).slice().reverse();
-  const finishedOrders=ps.filter(finalStatus).slice().reverse();
+  // Pendentes usam o mesmo critério do contador do topo (avisosPedidosAdminGVG:
+  // sem entrega confirmada e não cancelado), sem o filtro de período/modo do
+  // relatório — senão o contador mostra pedido que a lista esconde.
+  const pendingOrders=(reportData.pedidos||[]).filter(p=>!p.dataEntrega&&String(p.situacao||'').trim().toUpperCase()!=='CANCELADO').slice().reverse();
+  const pendingIds=new Set(pendingOrders.map(p=>String(p.id)));
+  const finishedOrders=ps.filter(p=>finalStatus(p)&&!pendingIds.has(String(p.id))).slice().reverse();
   const orderRow=p=>`<div class="cartrow"><div class="body"><b>${safe(p.id)}</b><div class="muted">${safe(p.solicitante)} · ${safe(p.obra)} · ${safe(p.situacao)}</div>${!finalStatus(p)?`<button class="add" data-separate="${safe(p.id)}">Conferir materiais</button>`:''}<button class="add" data-conf-link="${safe(p.id)}" title="Gerar ou abrir o link de conferência">Link de conferência</button><button class="add" data-share-link="${safe(p.id)}" title="Enviar o link de conferência no WhatsApp">Enviar link no WhatsApp</button></div></div>`;
   // Pedidos confirmados deixam a fila de conferência, mas continuam disponíveis no histórico.
   el('orders').innerHTML=(pendingOrders.slice(0,100).map(orderRow).join('')||'<p class="muted">Nenhum pedido aguardando conferência.</p>')+(finishedOrders.length?`<details class="gvg-finished-orders"><summary style="cursor:pointer;padding:12px 0;font-weight:800">✓ Pedidos finalizados (${finishedOrders.length}) · Ver histórico</summary>${finishedOrders.slice(0,100).map(orderRow).join('')}</details>`:'');
+  // Com pedido pendente novo, o histórico abre sozinho para ele ficar visível
+  // na Administração (sem reabrir a cada atualização automática).
+  const pendingSig=pendingOrders.map(p=>String(p.id)).join(',');
+  if(pendingOrders.length&&renderReport._pendingSig!==pendingSig){renderReport._pendingSig=pendingSig;el('orders').style.display='block';const toggle=document.querySelector('.gvg-orders-toggle');if(toggle)toggle.textContent='◷ Fechar histórico de pedidos ▴';}
 }
 
 function openSeparation(id){
